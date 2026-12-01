@@ -166,7 +166,9 @@ Seite als „zu prüfen“.
 Aufgenommen werden einzeln gemeldete, längerfristige Verträge für Solar mit Speicher, in denen der
 Abnehmer zumindest einen Teil des Preisrisikos übernimmt (Festpreis, Floor, Gewinnbeteiligung oder
 feste Vergütung für den Speicher). Kurzlaufende Direktvermarktungs- und Optimierungsverträge ohne
-Preisabsicherung bleiben außen vor. Graustromspeicher, die auch aus dem Netz laden, stehen im
+Preisabsicherung bleiben außen vor; deshalb fehlen vermutlich vor allem Anlagen aus der
+Innovationsausschreibung, die über die Marktprämie vergütet werden und selten einzeln gemeldet sind.
+Graustromspeicher, die auch aus dem Netz laden, stehen im
 Register und sind über `charging` gekennzeichnet (`netzgeladen`, `wechselnd`); der Index rechnet nur
 mit Grünstromspeichern und bildet ihren Wert nicht ab.
 
