@@ -20,7 +20,9 @@ Um zu sehen, wie viele Menschen die Seite besuchen und welche Inhalte gelesen we
 
 ## Kontakt per E-Mail
 
-Wer per E-Mail Kontakt aufnimmt, dessen Angaben werden nur zur Bearbeitung der Anfrage verwendet und nicht weitergegeben (Art. 6 Abs. 1 lit. f DSGVO). Sie werden gelöscht, sobald sie dafür nicht mehr nötig sind.
+Wer per E-Mail Kontakt aufnimmt, dessen Angaben werden nur zur Bearbeitung der Anfrage verwendet (Art. 6 Abs. 1 lit. f DSGVO). Sie werden gelöscht, sobald sie dafür nicht mehr nötig sind.
+
+E-Mails an die Adresse dieser Seite nimmt der Weiterleitungsdienst ImprovMX entgegen und leitet sie an ein Postfach bei Google (Gmail) weiter. Beide Anbieter verarbeiten die Nachrichten dabei auch auf Servern außerhalb der Europäischen Union. Weitere Informationen stehen in den Datenschutzhinweisen von ImprovMX (improvmx.com) und Google (policies.google.com/privacy).
 
 ## Ihre Rechte
 
