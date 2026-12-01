@@ -1,0 +1,38 @@
+{
+  "pv_mwp": 20.0,
+  "dc_ac_ratio": 1.111,
+  "specific_yield_kwh_per_kwp": 1050.0,
+  "eta_charge": 0.934,
+  "eta_discharge": 0.934,
+  "soh": 1.0,
+  "max_cycles_per_day": 2.0,
+  "lookahead_hours": 12,
+  "aw_eur_mwh": 50.0,
+  "market_premium": false,
+  "backtest_days": 0,
+  "detail_days": 31,
+  "ratios_pct": [
+    25.0,
+    50.0,
+    75.0
+  ],
+  "durations_h": [
+    2.0,
+    4.0
+  ],
+  "grid_pct": [
+    100.0,
+    50.0
+  ],
+  "storage_types": [
+    "gruen"
+  ],
+  "default_variant": "gruen_50_4h_100",
+  "pap_variants": [
+    "gruen_50_4h_100"
+  ],
+  "profile_peakiness": 1.2,
+  "imbalance_spread_eur_mwh": 40.0,
+  "trading_fee_eur_mwh": 2.0,
+  "margin_eur_mwh": 3.0
+}

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de" data-palette="#1f7a3a,#d4a200,#8a8a8a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybridwert — Marktwerte für Solar mit Speicher</title>
+<!--__OG__-->
+<meta name="description" content="Täglich nachgerechneter Benchmark für den Marktwert von Solarparks mit Batteriespeicher und für die Settlement-Logik hybrider Stromlieferverträge.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --page:#fbfaf6; --ink:#4d4b47; --ink-strong:#38362f; --ink-dark:#1f1e1b; --muted:#87837a;
+  --accent:#2d6a4a; --accent-soft:#bcd3c4; --rule:#e6e1d6; --rule-strong:#c9c1b2;
+  --s1:#1f7a3a; --s2:#d4a200; --s3:#8a857b; --wneg:#a2460a; --wpos:#3f8f4c; --wpos2:#74bd7b;
+  --surface:#ffffff; --tint:#f4f5f2;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#16171a; --ink:#b8b5ae; --ink-strong:#d8d5ce; --ink-dark:#efece5; --muted:#8c887f;
+    --accent:#8cc3a2; --accent-soft:#2f4a3b; --rule:#2c2d31; --rule-strong:#3e3f44;
+    --s1:#2a8a55; --s2:#ba8c00; --s3:#8c887f; --wneg:#a8500f; --wpos:#55a865; --wpos2:#55a865;
+    --surface:#1d1e21; --tint:#1f211e;
+  }
+}
+*{box-sizing:border-box} html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--page);color:var(--ink);
+  font:400 15px/1.65 "Source Sans 3","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:0 28px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+a:hover{border-bottom-color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Kopf */
+.mast{border-bottom:1px solid var(--rule);background:var(--page);position:sticky;top:0;z-index:20}
+.mastin{display:flex;align-items:baseline;gap:28px;justify-content:space-between;padding-top:15px;padding-bottom:13px;flex-wrap:wrap}
+.brand{color:var(--ink-dark);border:0;font-size:15.5px;letter-spacing:.01em;white-space:nowrap}
+.brand b{font-weight:600;color:var(--accent)}
+.brand span{color:var(--muted);font-size:13px;margin-left:9px;letter-spacing:.02em}
+.mast nav{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px}
+.mast nav a{color:var(--ink)}
+.mast nav a:hover{color:var(--accent)}
+.draft{border-bottom:1px solid var(--rule);background:var(--tint);font-size:12.5px;color:var(--muted)}
+.draft .wrap{padding-top:7px;padding-bottom:7px}
+
+/* Aufmacher */
+.hero{padding:62px 0 8px}
+h1{font-weight:300;font-size:40px;line-height:1.22;color:var(--ink-dark);margin:0 0 20px;letter-spacing:-0.012em;max-width:24ch}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-weight:300;font-size:19.5px;line-height:1.52;color:var(--ink-strong);max-width:60ch;margin:0 0 18px}
+.byline{font-size:13.5px;color:var(--muted);max-width:60ch;border-top:1px solid var(--rule);padding-top:13px;margin-top:26px}
+.byline b{font-weight:600;color:var(--ink-strong)}
+
+/* Abschnitte */
+section{padding:46px 0}
+section+section{border-top:1px solid var(--rule)}
+h2{font-weight:400;font-size:24px;line-height:1.3;color:var(--accent);margin:0 0 6px}
+.hsub{font-size:15px;color:var(--muted);margin:-6px 0 12px}
+.kicker{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+h3{font-weight:600;font-size:14.5px;line-height:1.45;color:var(--ink-dark);margin:0 0 4px}
+p{margin:0 0 13px;max-width:70ch}
+.small{font-size:13px;color:var(--muted)}
+.more{font-size:13.5px;margin-top:4px}
+.more a::after{content:" \2192"}
+
+/* Kennzahlen */
+.figs{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:26px 0 0}
+.fig{flex:1 1 160px;padding:16px 22px 16px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0;padding-right:0}
+.fig .v{font-weight:400;font-size:29px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
+.fig .v small{font-size:14px;color:var(--ink);margin-left:4px}
+.fig .k{font-size:12.5px;color:var(--ink-strong);margin-top:3px}
+.fig .s{font-size:12.5px;color:var(--muted)}
+
+/* Raster */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.cols2x2{grid-template-columns:repeat(2,1fr)}
+.card{border-top:2px solid var(--accent-soft);padding-top:13px}
+.card p{font-size:14px;margin-bottom:0}
+
+/* Diagramme */
+.chart{position:relative;margin-top:14px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--muted);margin:0 0 2px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:7px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule-strong);
+  padding:7px 10px;font-size:12px;min-width:150px;z-index:5;display:none;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tip .th{color:var(--muted);margin-bottom:4px}
+.tip .tr{display:flex;align-items:center;justify-content:space-between;gap:14px;white-space:nowrap}
+.tip .tr span{display:flex;align-items:center;gap:7px}
+.tip .tr i{width:11px;border-top:2px solid;flex:none}
+.tip .tr b{font-weight:600;color:var(--ink-dark);font-variant-numeric:tabular-nums}
+
+/* Tabelle */
+.tablewrap{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--ink-strong);font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+   border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+td b{font-weight:600;color:var(--ink-dark)}
+td .sub{color:var(--muted);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Vorreiter */
+.pioneer{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);margin:24px 0 30px}
+.ptime,.pnum{padding:18px 26px 18px 0}
+.ptime{border-right:1px solid var(--rule)}
+.ptime div,.pnum div{padding:5px 0;font-size:13.5px;color:var(--ink-strong)}
+.ptime b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;
+  display:inline-block;min-width:74px}
+.pnum b{color:var(--accent);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums;
+  display:inline-block;min-width:36px}
+.ptime span,.pnum span{color:var(--muted);font-size:12.5px;display:block;margin-left:74px}
+.pnum span{margin-left:36px}
+.essay{max-width:66ch}
+.essay p{font-size:15.5px;line-height:1.72;margin-bottom:17px;max-width:none}
+.essay p:first-child::first-letter{font-size:42px;line-height:.9;float:left;
+  padding:4px 9px 0 0;color:var(--accent);font-weight:300}
+.pioneer-tag{display:inline-block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--accent);border:1px solid var(--accent-soft);padding:1px 6px;margin-left:8px;
+  vertical-align:middle}
+
+/* Notizen */
+.notes{list-style:none;padding:0;margin:18px 0 0}
+.notes li{border-bottom:1px solid var(--rule);padding:13px 0;display:flex;gap:20px;align-items:baseline}
+.notes time{color:var(--muted);font-size:12.5px;flex:none;width:86px;font-variant-numeric:tabular-nums}
+.notes .t{color:var(--ink-dark)}
+.notes .d{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.ph{color:var(--muted);font-style:italic}
+
+footer{border-top:1px solid var(--rule);padding:30px 0 60px;font-size:12.5px;color:var(--muted);margin-top:46px}
+footer p{max-width:78ch;margin-bottom:8px}
+footer .fnav{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px}
+
+@media (max-width:760px){
+  h1{font-size:31px} .lead{font-size:17.5px}
+  .cols,.cols3,.pioneer{grid-template-columns:1fr;gap:26px}
+  .ptime{border-right:0;border-bottom:1px solid var(--rule)}
+  .essay p{font-size:15px}
+  .fig{flex-basis:46%;border-right:0}
+  .mast{position:static}
+}
+
+/* Eigene Identität: Serifen für Überschriften und Kennzahlen, Sans für Text */
+h1,h2,h3,.hv,.fig .v,.brand b,.kicker+h2{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+h1{font-weight:400;letter-spacing:-0.005em}
+h2{font-weight:600;letter-spacing:0}
+h3{font-weight:600}
+.lead{font-weight:300}
+.brand b{font-weight:600;letter-spacing:.01em}
+.brand .mark{display:inline-block;vertical-align:-3px;margin-right:7px}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap mastin">
+    <a class="brand" href="#top"><svg class="mark" width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="6" cy="8" r="5" fill="#d4a200"/><rect x="13" y="3" width="8" height="10" rx="1.5" fill="none" stroke="#1f7a3a" stroke-width="1.6"/><rect x="15" y="7" width="4" height="4" fill="#1f7a3a"/></svg><b>Hybridwert</b><span>Marktanalyse Solar &amp; Speicher</span></a>
+    <nav>
+      <a href="__INDEX_DIR__index.html">Marktwert</a>
+      <a href="__INDEX_DIR__vertrag.html">Vom Wert zum Vertrag</a>
+      <a href="__INDEX_DIR__markt.html">Markt</a>
+      <a href="__INDEX_DIR__methodik.html">Methodik</a>
+    </nav>
+  </div>
+</header>
+
+
+<main id="top">
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Was ein Solarpark mit Speicher am Markt <em>wirklich</em> wert ist.</h1>
+    <p class="lead">Ein täglich nachgerechneter Benchmark aus öffentlichen Day-Ahead-Daten: Marktwert, Capture Rate
+      und der Mehrerlös, den ein Speicher hinter demselben Netzanschluss erzeugt. Offene Methodik, offener Code,
+      nachprüfbar gegen den amtlichen Monatsmarktwert.</p>
+    <p class="lead">Wer einen hybriden Stromliefervertrag zeichnet, verhandelt gegen genau diese Zahl.
+      Diese Seite macht sie sichtbar und erklärt, wie die Verträge funktionieren, die darauf aufbauen.</p>
+  </section>
+
+  <section id="index">
+    <p class="kicker">Marktwert</p>
+    <h2 id="homeH">Marktwert einer Referenzanlage mit Grünstromspeicher</h2>
+    <p class="hsub" id="homeSpec"></p>
+    <p><span id="homeScope"></span> Bei Nominierung nach Day-Ahead-Prognose. Der Speicher lädt ausschließlich aus der Anlage, die gelieferte Menge bleibt ihr damit vollständig zurechenbar.</p>
+
+    <div class="figs" id="homeFigs"></div>
+
+    <div class="legend" style="margin-top:28px">
+      <span><i style="border-color:var(--s1)"></i>mit Speicher</span>
+      <span><i style="border-color:var(--s2)"></i>Solar allein</span>
+      <span><i style="border-color:var(--s3);border-top-style:dashed"></i>Baseload</span>
+    </div>
+    <div class="chart" id="chMain"><div class="tip" id="tipMain"></div></div>
+    <p class="small" style="margin-top:10px">Marktwert je MWh Erzeugungspotenzial, je Monat.
+      Der Abstand zwischen den beiden Linien ist der Wert des Speichers.</p>
+    <p class="more"><a href="__INDEX_DIR__index.html">Marktwert mit Regelzonen, Monaten und einzelnen Liefertagen</a></p>
+  </section>
+
+  <section id="logik">
+    <p class="kicker">Vom Wert zum Vertrag</p>
+    <h2>Die Zahl, die ein Vermarkter schlagen muss</h2>
+    <div class="cols">
+      <div>
+        <p>Ein kombinierter Stromvermarktungsvertrag wird gegen einen Benchmark verhandelt, auch wenn im Vertrag nur ein Festpreis steht.
+          Der Benchmark ist der Day-Ahead-Wert des nominierten Fahrplans: Baseload, korrigiert um das Solarprofil,
+          um vermiedene Negativpreise und um den Shift, den der Speicher leistet.</p>
+        <p>Der Festpreis für den Abnehmer ist dieser Wert plus das, was der Vermarkter an Risiko trägt:
+          Ausgleichsenergie für Prognosefehler, gemessen am reBAP, dazu Vermarktungsentgelt, Marge und Risiko.
+          Die Ausgleichsenergie lässt sich aus öffentlichen Daten beziffern, den Rest kennt nur der Vermarkter.</p>
+        <p class="more"><a href="__INDEX_DIR__vertrag.html">Settlement-Logik, Prognoserisiko und Abendband</a></p>
+      </div>
+      <div>
+        <div class="chart" id="chBridge"><div class="tip" id="tipBridge"></div></div>
+        <p class="small" style="margin-top:8px"><span id="homeBridgeCap"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="markt">
+    <p class="kicker">Markt</p>
+    <h2>Wer abschließt und was sich ändert</h2>
+    <div class="cols">
+      <div>
+        <h3>Neueste Verträge</h3>
+        <ul class="notes" id="homeDeals"></ul>
+        <p class="small" id="homeDealCount"></p>
+      </div>
+      <div>
+        <h3>Neueste Notizen</h3>
+        <ul class="notes" id="homeNotes"></ul>
+      </div>
+    </div>
+    <p class="more"><a href="__INDEX_DIR__markt.html">Register, Vertragsketten, Rahmenbedingungen und alle Notizen</a></p>
+  </section>
+
+  <section id="methodik">
+    <p class="kicker">Methodik</p>
+    <h2>Offen gerechnet, gegen amtliche Werte geprüft</h2>
+    <div class="cols">
+      <div>
+        <p>Der Index beruht ausschließlich auf öffentlichen Daten von SMARD und netztransparenz.de. Der gesamte Rechenweg ist offen einsehbar, jede Monatszahl wird gegen den amtlichen Marktwert Solar geprüft.</p>
+      </div>
+      <div>
+        <p>Ökonom und Energiemarktexperte mit Neugier für innovative Finanzierungskonzepte von erneuerbaren Energien und Speichern. Und weil es mir ziemlich viel Spaß macht.</p>
+        <p class="small"><a href="https://www.linkedin.com/in/sebastianglibic/" rel="me noopener" target="_blank">Sebastian Glibic auf LinkedIn</a></p>
+      </div>
+    </div>
+    <p class="more"><a href="__INDEX_DIR__methodik.html">Methodik, Datenprüfung und was nicht enthalten ist</a></p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fnav">
+      <a href="__INDEX_DIR__index.html">Marktwert</a><a href="__INDEX_DIR__vertrag.html">Vom Wert zum Vertrag</a><a href="__INDEX_DIR__markt.html">Markt</a>
+      <a href="__INDEX_DIR__methodik.html">Methodik</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://www.linkedin.com/in/sebastianglibic/" rel="me noopener" target="_blank">LinkedIn</a>
+    </div>
+    <p id="homeStand"></p>
+    <p>Preis- und Erzeugungsdaten CC BY 4.0, Bundesnetzagentur | SMARD.de. reBAP: netztransparenz.de.</p>
+  </div>
+</footer>
+
+<script>
+
+const HOME = /*__HOME__*/null;
+const S={d:HOME.months.map(m=>m.key+"-15"),hy:HOME.months.map(m=>m.mv_hyb),pv:HOME.months.map(m=>m.mv_pv),ba:HOME.months.map(m=>m.base)};
+const SHORT={"Baseload":"Baseload","Solar-Profil":"Profil","Negativpreise":"Negativ","Speicher-Shift":"Shift","Bruttowert":"Brutto"};
+const BR=HOME.bridge.map(s=>[s.short,s.value,s.kind,SHORT[s.short]||s.short]);
+
+const NS="http://www.w3.org/2000/svg";
+const n=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const fmt=(v,d=1)=>v==null?"—":v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dDE=s=>{const[y,m,d]=s.split("-");return d+"."+m+"."+y;};
+
+function lineChart(host,tip){
+  const W=620,H=250,L=42,R=10,T=12,B=26;
+  const svg=n("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Marktwert mit und ohne Speicher gegen den Baseload"});
+  const all=[...S.hy,...S.pv,...S.ba];
+  const lo=0,hi=Math.ceil(Math.max(...all)/50)*50;
+  const x=i=>L+i*(W-L-R)/(S.d.length-1), y=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+  for(let t=lo;t<=hi;t+=50){
+    svg.appendChild(n("line",{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:"var(--rule)","stroke-width":1}));
+    const tx=n("text",{x:L-8,y:y(t)+4,"text-anchor":"end"});tx.textContent=t;svg.appendChild(tx);
+  }
+  const path=vals=>vals.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  svg.appendChild(n("path",{d:path(S.ba),fill:"none",stroke:"var(--s3)","stroke-width":1.5,"stroke-dasharray":"4 3"}));
+  svg.appendChild(n("path",{d:path(S.pv),fill:"none",stroke:"var(--s2)","stroke-width":2,"stroke-linejoin":"round"}));
+  svg.appendChild(n("path",{d:path(S.hy),fill:"none",stroke:"var(--s1)","stroke-width":2,"stroke-linejoin":"round"}));
+  const MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  let prevM=null;
+  S.d.forEach((d,i)=>{ const m=d.slice(0,7); if(m===prevM)return; prevM=m;
+    const tx=n("text",{x:x(i),y:H-7,"text-anchor":"middle"});
+    tx.textContent=MON[+d.slice(5,7)-1];
+    svg.appendChild(tx);});
+  const cross=n("line",{y1:T,y2:H-B,stroke:"var(--rule-strong)","stroke-width":1,opacity:0});
+  svg.appendChild(cross);
+  const dots=[["hy","--s1"],["pv","--s2"],["ba","--s3"]].map(([k,c])=>{
+    const d=n("circle",{r:3.5,fill:"var(--page)",stroke:`var(${c})`,"stroke-width":2,opacity:0});svg.appendChild(d);return[k,d];});
+  host.insertBefore(svg,host.firstChild);
+  const hit=(ev)=>{
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)/r.width*W;
+    let i=Math.round((px-L)/((W-L-R)/(S.d.length-1)));
+    i=Math.max(0,Math.min(S.d.length-1,i));
+    cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("opacity",1);
+    dots.forEach(([k,d])=>{d.setAttribute("cx",x(i));d.setAttribute("cy",y(S[k][i]));d.setAttribute("opacity",1);});
+    tip.style.display="block";
+    tip.innerHTML=`<div class="th">${MON[+S.d[i].slice(5,7)-1]} ${S.d[i].slice(0,4)}</div>`+
+      [["mit Speicher","hy","--s1"],["Solar allein","pv","--s2"],["Baseload","ba","--s3"]].map(([l,k,c])=>
+      `<div class="tr"><span><i style="border-color:var(${c})"></i>${l}</span><b>${fmt(S[k][i])}</b></div>`).join("");
+    const left=Math.min(Math.max(0,x(i)/W*r.width-75),r.width-170);
+    tip.style.left=left+"px";tip.style.top="6px";
+  };
+  svg.addEventListener("pointermove",hit);
+  svg.addEventListener("pointerleave",()=>{tip.style.display="none";cross.setAttribute("opacity",0);
+    dots.forEach(([,d])=>d.setAttribute("opacity",0));});
+}
+
+function waterfall(host,tip){
+  const W=460,H=250,L=40,R=8,T=14,B=42,g=10;
+  const svg=n("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Wertbrücke vom Baseload zum Bruttowert"});
+  let run=0;const bars=[];
+  BR.forEach(([l,v,k,sh])=>{
+    if(k==="start"||k==="total"){bars.push([l,0,v,k,v,sh]);run=v;}
+    else{const a=run,b=run+v;bars.push([l,Math.min(a,b),Math.max(a,b),k,v,sh]);run=b;}
+  });
+  const hi=Math.ceil(Math.max(...bars.map(b=>b[2]))/50)*50;
+  const y=v=>H-B-v/hi*(H-T-B);
+  const bw=(W-L-R)/bars.length-g;
+  for(let t=0;t<=hi;t+=50){
+    svg.appendChild(n("line",{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:"var(--rule)","stroke-width":1}));
+    const tx=n("text",{x:L-7,y:y(t)+4,"text-anchor":"end"});tx.textContent=t;svg.appendChild(tx);
+  }
+  bars.forEach(([l,a,b,k,v,sh],i)=>{
+    const bx=L+i*((W-L-R)/bars.length)+g/2;
+    const col=k==="neg"?"var(--wneg)":k==="pos"?(sh==="Shift"?"var(--wpos)":"var(--wpos2)"):"var(--s3)";
+    const g2=n("g",{});
+    g2.appendChild(n("rect",{x:bx,y:y(b),width:bw,height:Math.max(1.5,y(a)-y(b)),fill:col,rx:2}));
+    if(i<bars.length-1){
+      const prev=k==="start"||k==="total"?b:(v>0?b:a);
+      g2.appendChild(n("line",{x1:bx,x2:bx+bw+g,y1:y(prev),y2:y(prev),stroke:"var(--rule-strong)",
+        "stroke-width":1,"stroke-dasharray":"3 3"}));
+    }
+    const tx=n("text",{x:bx+bw/2,y:H-24,"text-anchor":"middle"});tx.textContent=sh;
+    svg.appendChild(g2);svg.appendChild(tx);
+    const vt=n("text",{x:bx+bw/2,y:y(b)-6,"text-anchor":"middle",fill:"var(--ink-strong)"});
+    vt.textContent=(k==="pos"?"+":k==="neg"?"−":"")+fmt(Math.abs(v),1);svg.appendChild(vt);
+    g2.addEventListener("pointerenter",()=>{tip.style.display="block";
+      tip.innerHTML=`<div class="th">${l}</div><div class="tr"><span>je MWh Potenzial</span><b>${(v>0&&k!=="start"&&k!=="total"?"+":"")+fmt(v,1)} €</b></div>`;
+      tip.style.left=Math.min(bx/W*host.clientWidth,host.clientWidth-165)+"px";tip.style.top="6px";});
+    g2.addEventListener("pointerleave",()=>tip.style.display="none");
+  });
+  const lg=n("text",{x:L,y:H-6,fill:"var(--muted)"});lg.textContent="€/MWh Erzeugungspotenzial";
+  svg.appendChild(lg);
+  host.insertBefore(svg,host.firstChild);
+}
+
+(function fill(){
+  const $=id=>document.getElementById(id),F=HOME.fig||{},Y=HOME.year;
+  const mk=(tag,cls,txt,host)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(host)host.appendChild(e);return e;};
+  const stand=dDE(HOME.last_day),scope=Y.partial?"Jahr "+Y.year+" bis "+stand:"Jahr "+Y.year;
+  $("homeSpec").textContent=`${fmt(HOME.pv_mwp,0)} MWp Solar, ${fmt(HOME.mw,0)} MW / ${fmt(HOME.mwh,0)} MWh Speicher`;
+  $("homeScope").textContent=`Profil ${HOME.site}, ${scope}.`;
+  const figs=$("homeFigs");
+  [[fmt(F.mv_hyb,1),"€/MWh","Marktwert mit Speicher","ohne Speicher "+fmt(F.mv_pv,1)],
+   [fmt(F.cr_hyb,0),"%","Capture Rate mit Speicher","Solar allein "+fmt(F.cr_pv,0)+" %"],
+   [fmt(F.uplift,1),"T€/MW","Mehrerlös des Speichers",Y.partial?"bis "+stand.slice(0,6)+", aufs Jahr gerechnet "+fmt(F.uplift_a,0):"je MW Speicherleistung"],
+   [fmt(F.base,1),"€/MWh","Baseload Day-Ahead","DE-LU, "+Y.year]].forEach(([v,u,k,s])=>{
+     const f=mk("div","fig",null,figs),q=mk("div","v",v,f);mk("small",null,u,q);mk("div","k",k,f);mk("div","s",s,f);});
+  $("homeBridgeCap").textContent=`Je MWh Erzeugungspotenzial, ${scope}. Vom Baseload zum Bruttowert des nominierten Fahrplans.`;
+  {const ul=$("homeDeals");
+   HOME.deals.slice(0,4).forEach(d=>{const li=mk("li",null,null,ul);
+     mk("time",null,d.date?dDE(d.date):"",li);
+     const sp=mk("span",null,null,li);mk("span","t",d.seller.name+" → "+d.buyer.name,sp);
+     const bits=[d.project.name,d.pv_mwp?fmt(d.pv_mwp,0)+" MWp":null,d.bess_mwh?fmt(d.bess_mwh,0)+" MWh Speicher":null,d.term_years?fmt(d.term_years,0)+" Jahre":null].filter(Boolean);
+     mk("span","d",bits.join(" · "),sp);});}
+  $("homeDealCount").textContent=`${HOME.n_deals} Verträge im Register, ${HOME.n_chains===1?"eine Kette":HOME.n_chains+" Ketten"} aufgelöst.`;
+  {const ul=$("homeNotes");
+   (HOME.notes||[]).slice(0,3).forEach(n=>{const li=document.createElement("li");
+     const t=document.createElement("time");t.textContent=n.date.split("-").reverse().join(".");li.appendChild(t);
+     const sp=document.createElement("span");const tt=document.createElement("span");tt.className="t";
+     const a=document.createElement("a");a.href=n.url;a.textContent=n.title;tt.appendChild(a);sp.appendChild(tt);
+     if(n.summary){const d=document.createElement("span");d.className="d";d.textContent=n.summary;sp.appendChild(d);}
+     li.appendChild(sp);ul.appendChild(li);});
+   if(!(HOME.notes||[]).length)mk("li",null,"Die ersten Notizen erscheinen in Kürze.",ul);}
+  $("homeStand").textContent=`Hybridwert. Unabhängiges Projekt. Kennzahlen Stand ${stand}, täglich neu gerechnet.`;
+})();
+lineChart(document.getElementById("chMain"),document.getElementById("tipMain"));
+waterfall(document.getElementById("chBridge"),document.getElementById("tipBridge"));
+</script>
+</body>
+</html>

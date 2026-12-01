@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · Hybridwert</title>
+<!--__OG__-->
+<meta name="description" content="__SUMMARY__">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{
+  color-scheme: light;
+  --page:#fbfaf6; --ink:#4d4b47; --ink-strong:#38362f; --ink-dark:#1f1e1b; --muted:#87837a;
+  --accent:#2d6a4a; --rule:#e6e1d6; --tint:#f4f5f2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#16171a; --ink:#b8b5ae; --ink-strong:#d8d5ce; --ink-dark:#efece5; --muted:#8c887f;
+    --accent:#8cc3a2; --rule:#2c2d31; --tint:#1f211e;
+  }
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:var(--page);color:var(--ink);
+  font:400 16px/1.7 "Source Sans 3","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 28px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+a:hover{border-bottom-color:var(--accent)}
+.mast{border-bottom:1px solid var(--rule)}
+.mast .wrap{max-width:1020px;display:flex;justify-content:space-between;align-items:baseline;padding-top:15px;padding-bottom:13px}
+.brand{color:var(--ink-dark);border:0;font-size:15.5px}
+.brand b{font-weight:600;color:var(--accent)}
+.mast nav a{font-size:13.5px;color:var(--ink)}
+article{padding:52px 0 20px}
+.meta{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-weight:300;font-size:34px;line-height:1.25;color:var(--ink-dark);margin:0 0 18px;letter-spacing:-0.01em}
+.summary{font-weight:300;font-size:19px;line-height:1.5;color:var(--ink-strong);margin:0 0 30px}
+h2{font-weight:400;font-size:22px;color:var(--accent);margin:38px 0 8px}
+h3{font-weight:600;font-size:16px;color:var(--ink-dark);margin:26px 0 6px}
+p,li{color:var(--ink)} strong{color:var(--ink-strong);font-weight:600}
+ul,ol{padding-left:22px} li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:18px 0;display:block;overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{color:var(--ink-dark);font-weight:600;border-bottom-color:var(--muted)}
+em{color:var(--ink-strong)}
+footer{border-top:1px solid var(--rule);padding:26px 0 60px;font-size:12.5px;color:var(--muted);margin-top:40px}
+@media (max-width:760px){h1{font-size:27px}.summary{font-size:17px}}
+
+/* Eigene Identität: Serifen für Überschriften und Kennzahlen, Sans für Text */
+h1,h2,h3,.hv,.fig .v,.brand b,.kicker+h2{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+h1{font-weight:400;letter-spacing:-0.005em}
+h2{font-weight:600;letter-spacing:0}
+h3{font-weight:600}
+.lead{font-weight:300}
+.brand b{font-weight:600;letter-spacing:.01em}
+.brand .mark{display:inline-block;vertical-align:-3px;margin-right:7px}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="__HOME__"><svg class="mark" width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="6" cy="8" r="5" fill="#d4a200"/><rect x="13" y="3" width="8" height="10" rx="1.5" fill="none" stroke="#1f7a3a" stroke-width="1.6"/><rect x="15" y="7" width="4" height="4" fill="#1f7a3a"/></svg><b>Hybridwert</b></a>
+    <nav><a href="../index/markt.html#notizen">Alle Notizen</a></nav>
+  </div>
+</header>
+<main class="wrap">
+<article>
+  <p class="meta">Notiz · __DATE__ · <a href="https://www.linkedin.com/in/sebastianglibic/" rel="me noopener" target="_blank">Sebastian Glibic</a></p>
+  <h1>__TITLE__</h1>
+  <p class="summary">__SUMMARY__</p>
+__BODY__
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <p><a href="__HOME__">Zurück zur Startseite</a> · <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a> · <a href="https://www.linkedin.com/in/sebastianglibic/" rel="me noopener" target="_blank">LinkedIn</a></p>
+  </div>
+</footer>
+</body>
+</html>

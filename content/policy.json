@@ -1,0 +1,76 @@
+[
+ {
+  "date": "2026-01-31",
+  "status": "in Arbeit",
+  "topic": "Zeitliche Zurechnung",
+  "title": "GHG Protocol, Revision Scope 2: stündliches Matching",
+  "body": "Der Konsultationsentwurf stellte zwei Bedingungen für Zertifikate in der marktbasierten Methode zur Diskussion: stündliches Matching und Lieferbarkeit. Die Konsultation lief vom 20. Oktober 2025 bis zum 31. Januar 2026 und brachte rund 1.100 Rückmeldungen aus 56 Ländern. Vorgesehen sind zwei Wege: Methode 1 mit stündlichem Matching, Lieferbarkeit und Zusätzlichkeit, Methode 2 mit den Regeln von 2015 bis zu einem noch offenen Datum. Stündliches Matching und Lieferbarkeit fanden bei Unternehmen wenig Zustimmung, breite Zustimmung fand der Bestandsschutz für laufende Verträge.",
+  "relevance": "Ein Jahreszertifikat aus einer sonnigen Mittagsstunde deckt keinen Abendverbrauch. Wird stündlich gematcht, bekommt die zeitliche Lage der Lieferung einen eigenen Preis — und damit bekommt der Speicher einen Markt, der heute nicht existiert. Das ist der stärkste nachfrageseitige Treiber für geformte Lieferprofile.",
+  "next": "Der Standard ist noch nicht verabschiedet. Wer sein Lastprofil stundenscharf kennt, kann beide Varianten rechnen und den Unterschied bepreisen.",
+  "source": "https://www.envolv.ch/en/insights/ghg-protocol-scope-2-consultation"
+ },
+ {
+  "date": "2026-01-31",
+  "status": "in Arbeit",
+  "topic": "Räumliche Zurechnung",
+  "title": "Lieferbarkeit: das Netzgebiet wird zur Vertragsgröße",
+  "body": "Nach dem Entwurf müssen die Stromquellen innerhalb eines klar definierten, lieferfähigen Netzgebiets liegen. Für die standortbasierte Methode sollen Emissionsfaktoren bevorzugt werden, die räumlich und zeitlich nah an den realen Netzflüssen liegen; wo stündliche Daten fehlen, dürfen Lastprofile genutzt werden.",
+  "relevance": "Überregionale Jahreszertifikate verlieren an Wert, regionale Lieferverträge gewinnen. In einer Gebotszone ohne Preissignal für Engpässe entsteht damit über die Bilanzierung ein Ersatz für ein Standortsignal, das der Strommarkt selbst nicht gibt.",
+  "next": "Offen bis zur Verabschiedung des Standards.",
+  "source": "https://www.zevero.earth/blog/scope-2-ghg-protocol-updates"
+ },
+ {
+  "date": "2025-12-01",
+  "status": "Pilotphase",
+  "topic": "Zeitliche Zurechnung",
+  "title": "Granulare Herkunftsnachweise in Deutschland",
+  "body": "Herkunftsnachweise werden in Deutschland vom Herkunftsnachweisregister ausgestellt. In einem granularen System könnten sie stündlich oder viertelstündlich ausgestellt werden. Ein Pilotprojekt von LichtBlick, 50Hertz und Granular Energy hat das erprobt; eine Studie des Fraunhofer-Instituts für 50Hertz analysiert die Einführung für Deutschland.",
+  "relevance": "Ohne stündliche Nachweise lässt sich ein zeitlich geformtes Lieferprofil nicht als solches zertifizieren. Das Register ist damit die technische Voraussetzung dafür, dass der Markt den Zeitwert von Grünstrom überhaupt abbilden kann.",
+  "next": "Gesetzlicher Stand in Deutschland noch nicht geprüft.",
+  "source": "https://www.50hertz.com/xspProxy/api/staticfiles/50hertz-client/dokumente/unternehmen/partnerschaften/fhg-layout_studie_granulare_hkn_final.pdf",
+  "verify": true
+ },
+ {
+  "date": "2026-02-01",
+  "status": "Vorschlag",
+  "topic": "Netzanschluss",
+  "title": "Warteschlange nach Projektreife statt Eingangsreihenfolge",
+  "body": "Die deutschen Übertragungsnetzbetreiber haben im Februar 2026 vorgeschlagen, die bisherige Warteschlange nach Eingangsreihenfolge durch ein System nach Projektreife zu ersetzen. Co-Location-Projekte erhalten darin Prioritätspunkte.",
+  "relevance": "Der Netzanschluss ist die knappe Ressource, nicht die Fläche und nicht das Kapital. Wird er nach Reife statt nach Antragsdatum vergeben, wird aus einer Warteschlange ein Auswahlverfahren — und die gemeinsame Nutzung eines Anschlusspunkts durch Erzeugung und Speicher wird zum Wettbewerbsvorteil.",
+  "next": "Ausgestaltung offen.",
+  "source": "https://modoenergy.com/research/en/germany-battery-investment-outlook-q2-2026-executive-summary",
+  "verify": true
+ },
+ {
+  "date": "2026-07-23",
+  "status": "laufend",
+  "topic": "Preisbildung",
+  "title": "Hybride PPAs werden als eigene Preisklasse gehandelt",
+  "body": "Der europäische PPA-Preisindex von LevelTen führt seit dem zweiten Quartal 2026 erstmals hybride Verträge als eigene Kategorie. Sie liegen 24 Prozent über reinen Solar-PPAs und 15 Prozent unter Wind-PPAs. Deutschland und Spanien stellten zusammen 29 Prozent aller Angebote im Index, in beiden Märkten gab es mehr hybride Angebote als jede andere Vertragsart.",
+  "relevance": "Der Aufschlag ist der Preis, den der Markt für ein geformtes Profil zahlt. Er ist die Gegenprobe zur Wertbrücke auf dieser Seite: Wenn der Speicher mehr Wert schafft, als der Aufschlag kostet, lohnt die Struktur für beide Seiten.",
+  "next": "Quartalsweise Fortschreibung.",
+  "source": "https://www.leveltenenergy.com/post/corporates-choose-hybrid-ppas"
+ },
+ {
+  "date": "2026-11-13",
+  "status": "geeint, nicht beschlossen",
+  "topic": "Redispatch",
+  "title": "Abregelung am Netzverknüpfungspunkt statt an der Anlage",
+  "body": "Union und SPD haben sich fachlich darauf verständigt, im EEG 2027 bei Netzengpässen die Einspeisung am Netzverknüpfungspunkt zu begrenzen statt die Erzeugung. Die Einigung steht unter dem Vorbehalt einer Einigung über das Netzpaket.",
+  "relevance": "Ein Speicher hinter dem Anschluss kann abgeregelte Solarmengen aufnehmen und abends verkaufen, statt dass sie verloren gehen. Der Wert entspricht etwa dem Tagesspread in den Stunden, in denen tatsächlich abgeregelt wird.",
+  "next": "Bundesrat frühestens am 18.12.2026, danach EU-Beihilfegenehmigung. Offen ist, ob die Regel auch für ungeförderte PPA-Anlagen und den Bestand gilt.",
+  "source": "https://www.cleanthinking.de/?p=1075976",
+  "note": "abregeln-am-nvp"
+ },
+ {
+  "date": "2026-08-06",
+  "status": "Entwurf",
+  "topic": "Netzentgelte",
+  "title": "AgNes: Einspeiseentgelt nach Anschlusskapazität ab 2029",
+  "body": "Der Festlegungsentwurf der Bundesnetzagentur sieht für neue Erzeuger über 30 kW einen bundeseinheitlichen Kapazitätspreis auf die vereinbarte Einspeisekapazität vor. Anlagengekoppelte Speicher folgen den Regeln der Erzeugungsanlage und zahlen kein eigenes Entgelt.",
+  "relevance": "Wer mehr MWh durch einen kleineren Anschluss schiebt, zahlt je MWh weniger. Überbaute Solarparks mit Speicher profitieren gegenüber Solar allein und gegenüber Standalone-Speichern.",
+  "next": "Festlegung Ende 2026 geplant. Vertrauensschutz für Anlagen mit Inbetriebnahme oder FID vor dem 01.01.2027.",
+  "source": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260527_Agnes.html",
+  "note": "eeg-netzpaket-agnes"
+ }
+]

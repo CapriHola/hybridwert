@@ -1,0 +1,662 @@
+{
+ "schema": {
+  "version": "1.0",
+  "note": "Register gezeichneter Vertraege fuer Solarparks mit Batteriespeicher in Deutschland. Aufgenommen werden nur hybride Vertraege, also solche, die Erzeugung und Speicher umfassen; reine Solar-PPAs ohne Speicher bleiben aussen vor. Jeder Eintrag beschreibt EINEN Vertrag zwischen zwei Parteien. Wird dieselbe Anlage weitervermarktet, entsteht eine Kette aus mehreren Eintraegen, verbunden ueber das Feld 'asset'. Angaben stammen aus oeffentlichen Mitteilungen; Preise werden in der Regel nicht veroeffentlicht.",
+  "felder": {
+   "id": "eindeutiger Schlüssel",
+   "date": "Datum der Bekanntgabe",
+   "asset": "Schlüssel der Anlage — gleiche Anlage, gleicher Schlüssel; verbindet die Stufen einer Kette",
+   "stage": "upstream = Erzeuger verkauft an Vermarkter · downstream = Vermarkter verkauft an Endabnehmer · direkt = Erzeuger verkauft direkt an Endabnehmer",
+   "seller / buyer": "Vertragsparteien mit Rolle: Entwickler, IPP, Händler, Optimierer, Unternehmen, Industrie",
+   "project": "Projektname, Ort, Bundesland",
+   "pv_mwp / bess_mw / bess_mwh / duration_h": "Anlagendaten",
+   "charging": "anlagengeladen = Speicher lädt nur aus der Anlage · netzgeladen = Netzbezug erlaubt · wechselnd = Wechsel während der Laufzeit",
+   "contract_type": "Hybrid-PPA · Corporate PPA · Tolling · Vermarktung",
+   "settlement": "Abrechnungslogik: pay-as-produced, pay-as-nominated, Baseload, bedarfsgerecht",
+   "price_structure": "Festpreis · Floor mit Beteiligung · Gewinnbeteiligung · Phasenmodell",
+   "term_years / start / end / volume": "Laufzeit und Menge",
+   "risk_price / risk_volume / dispatch": "wer trägt das Preisrisiko, wer das Mengen- und Prognoserisiko, wer steuert den Speicher",
+   "go": "Herkunftsnachweise im Vertrag enthalten",
+   "subsidy": "förderfrei oder gefördert",
+   "verify": "true = noch nicht gegen die Primärquelle geprüft",
+   "sites": "Standorte der Anlage für die Karte, auf Gemeindeebene (Ortsmitte, nicht die Flurstücke). Leer, wenn die Meldung keinen Ort nennt."
+  }
+ },
+ "deals": [
+  {
+   "id": "statkraft-db-harnekop",
+   "date": "2026-10-27",
+   "asset": "harnekop",
+   "stage": "downstream",
+   "seller": {
+    "name": "Statkraft",
+    "role": "Energieunternehmen"
+   },
+   "buyer": {
+    "name": "DB Energie",
+    "role": "Großverbraucher"
+   },
+   "project": {
+    "name": "Harnekop",
+    "ort": "Harnekop",
+    "land": "Brandenburg"
+   },
+   "pv_mwp": 107,
+   "bess_mw": 35,
+   "bess_mwh": 140,
+   "duration_h": 4,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "bedarfsgerecht",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": 10,
+   "start": "2028-01",
+   "end": null,
+   "volume": "rund 114 GWh pro Jahr",
+   "risk_price": "Statkraft",
+   "risk_volume": "Statkraft",
+   "dispatch": "Statkraft",
+   "go": "enthalten",
+   "subsidy": "nicht angegeben",
+   "note": "DB Energie nutzt gezielt die Day-Ahead-Flexibilität des Speichers, um den Solarstrom auf den eigenen Beschaffungsbedarf zu verschieben. Die darüber hinausgehende Flexibilität vermarktet Statkraft im Intraday-Markt und perspektivisch in der Regelenergie. Der Speicher wird ausschließlich aus der Solaranlage geladen.",
+   "sources": [
+    "https://w3.windmesse.de/windenergie/news/49746-statkraft-db-energie-hybrid-ppa-solarstrom-batteriespeicher",
+    "https://www.erneuerbareenergien.de/transformation/speicher/statkraft-versorgt-bahn-aus-107-megawatt-solarfeld-und-vermarktet-ueberschuesse"
+   ],
+   "sites": [
+    {
+     "name": "Harnekop",
+     "lat": 52.7,
+     "lon": 14.03
+    }
+   ]
+  },
+  {
+   "id": "sunovis-statkraft",
+   "date": "2026-10-13",
+   "asset": "harnekop",
+   "stage": "upstream",
+   "seller": {
+    "name": "Sunovis",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "Statkraft",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "ABS und Harnekop",
+    "ort": "zwei Standorte",
+    "land": "Sachsen-Anhalt und Brandenburg"
+   },
+   "pv_mwp": 181.9,
+   "bess_mw": 61,
+   "bess_mwh": 244,
+   "duration_h": 4,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Phasenmodell: Hochlaufjahr mit Gewinnbeteiligung, danach Festpreis für einen Teil der Menge und weiterhin Gewinnbeteiligung für den Rest",
+   "term_years": 10,
+   "start": "2027",
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "geteilt",
+   "risk_volume": "Statkraft",
+   "dispatch": "Statkraft",
+   "go": "nicht angegeben",
+   "subsidy": "förderfrei",
+   "note": "Laufzeit über zehn Jahre. Beide Projekte sind im Bau, Inbetriebnahme zwischen Ende 2026 und Oktober 2027. Vierstündige Speicher, damit die Einspeisung von der Erzeugung entkoppelt werden kann.",
+   "sources": [
+    "https://www.statkraft.de/presse/2026/mehr-als-10-jahre-laufzeit-sunovis-und-statkraft-schlieben-hybriden-stromabnahmevertrag-ppa-fur-pv--und-bess-projekte-in-deutschland/",
+    "http://www.pv-magazine.de/2026/10/13/sunovis-und-statkraft-schliessen-hybrid-ppa-fuer-182-megawatt-photovoltaik-und-244-megawattstunden-speicher/"
+   ],
+   "sites": [
+    {
+     "name": "Harnekop",
+     "lat": 52.7,
+     "lon": 14.03
+    }
+   ]
+  },
+  {
+   "id": "maxsolar-db-friedrichshof",
+   "date": "2026-08-06",
+   "asset": "friedrichshof",
+   "stage": "direkt",
+   "seller": {
+    "name": "MaxSolar",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "DB Energie",
+    "role": "Großverbraucher"
+   },
+   "project": {
+    "name": "Friedrichshof",
+    "ort": "Klein Belitz, Landkreis Rostock",
+    "land": "Mecklenburg-Vorpommern"
+   },
+   "pv_mwp": 37,
+   "bess_mw": 15,
+   "bess_mwh": 30,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "pay-as-nominated",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": 10,
+   "start": "2027",
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "DB Energie",
+   "risk_volume": "MaxSolar",
+   "dispatch": "nicht angegeben",
+   "go": "enthalten",
+   "subsidy": "förderfrei",
+   "note": "Bilanzkreislieferung auf Basis der Erzeugungsprognose für den Folgetag. Nach Angaben von MaxSolar das erste deutsche Projekt, bei dem eine förderfreie Anlagenkombination vermarktet wird. Inbetriebnahme Sommer 2027.",
+   "sources": [
+    "https://www.pv-magazine.de/2026/08/06/maxsolar-und-db-energie-schliessen-hybrid-ppa-fuer-photovoltaik-speicher-kombination/"
+   ],
+   "sites": [
+    {
+     "name": "Friedrichshof, Klein Belitz",
+     "lat": 53.94,
+     "lon": 11.95
+    }
+   ]
+  },
+  {
+   "id": "zelestra-salzgitter",
+   "date": "2026-09-16",
+   "asset": "zelestra-bb-th",
+   "stage": "direkt",
+   "seller": {
+    "name": "Zelestra",
+    "role": "IPP"
+   },
+   "buyer": {
+    "name": "Salzgitter Flachstahl",
+    "role": "Großverbraucher"
+   },
+   "project": {
+    "name": "zwei Hybridanlagen",
+    "ort": "zwei Standorte",
+    "land": "Brandenburg und Thüringen"
+   },
+   "pv_mwp": 147,
+   "bess_mw": 79,
+   "bess_mwh": 237,
+   "duration_h": 3,
+   "charging": "anlagengeladen",
+   "contract_type": "Corporate PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": null,
+   "start": null,
+   "end": null,
+   "volume": "158 GWh pro Jahr",
+   "risk_price": "Salzgitter",
+   "risk_volume": "Salzgitter",
+   "dispatch": "Salzgitter",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Nach Angaben der Beteiligten der bislang größte Hybrid-PPA in Deutschland. Zelestra errichtet, besitzt und betreibt die Anlagen, Salzgitter nimmt den Strom ab und steuert den Betrieb der Batteriespeicher selbst — und wird damit erstmals Speicherbetreiber. Die Speicher werden ausschließlich mit überschüssigem Solarstrom geladen. Teil des Dekarbonisierungsprogramms SALCOS.",
+   "sources": [
+    "https://www.salzgitter-ag.com/en/newsroom/press-releases/details/salzgitter-flachstahl-and-zelestra-sign-largest-hybrid-solar-plus-energy-storage-contract-in-germany-to-supply-green-electricity-for-low-carbon-steel-production-26993.html",
+    "https://www.ess-news.com/2026/09/16/zelestra-salzgitter-flachstahl-sign-german-hybrid-solar-plus-storage-ppa/"
+   ],
+   "sites": []
+  },
+  {
+   "id": "statkraft-wattmanufactur-ruempel",
+   "date": "2026-09-21",
+   "asset": "ruempel",
+   "stage": "upstream",
+   "seller": {
+    "name": "Wattmanufactur",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "Statkraft",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Rümpel",
+    "ort": "Rümpel",
+    "land": "Schleswig-Holstein"
+   },
+   "pv_mwp": 20,
+   "bess_mw": 10,
+   "bess_mwh": 20,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Festpreis für Solar und Speicher gemeinsam",
+   "term_years": 7,
+   "start": "2027",
+   "end": "2033",
+   "volume": "rund 150 GWh gesamt",
+   "risk_price": "Statkraft",
+   "risk_volume": "Statkraft",
+   "dispatch": "Statkraft",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Statkraft trägt das Vermarktungsrisiko über die gesamte Laufzeit, auch bei negativen Strompreisen, und gibt die Mehrerlöse der gemeinsamen Optimierung über einen höheren Festpreis je MWh an den Betreiber weiter. Solarpark seit November 2026 am Netz, Speicher ebenfalls 2026.",
+   "sources": [
+    "https://w3.windmesse.de/windenergie/pm/49563-hybrid-ppa-solarpark-batteriespeicher-statkraft-wattmanufactur",
+    "https://www.pv-magazine.de/2026/09/22/statkraft-und-wattmanufactur-schliessen-hybrid-ppa-fuer-photovoltaik-und-batteriespeicher-in-ruempel/"
+   ],
+   "sites": [
+    {
+     "name": "Rümpel",
+     "lat": 53.78,
+     "lon": 10.33
+    }
+   ]
+  },
+  {
+   "id": "maxsolar-e2m-waren",
+   "date": "2026-10-08",
+   "asset": "waren",
+   "stage": "upstream",
+   "seller": {
+    "name": "MaxSolar",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "energy2market",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Waren (Müritz)",
+    "ort": "Waren",
+    "land": "Mecklenburg-Vorpommern"
+   },
+   "pv_mwp": 45,
+   "bess_mw": 20,
+   "bess_mwh": 40,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Floor: garantierter Mindesterlös für den Speicher plus marktoptimierte Vermarktung",
+   "term_years": 7,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "geteilt",
+   "risk_volume": "energy2market",
+   "dispatch": "energy2market",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Nach Angaben der Beteiligten das erste deutsche Hybrid-PPA, das die Vergütung des Speichers über eine Floor-Struktur absichert. Solarpark seit Sommer 2026 in Betrieb, Speicher ab September 2027. Gemeinsamer Netzanschluss über ein eigenes Umspannwerk. Vierte Co-Location von MaxSolar nach Gemmingen, Friedrichshof und Darstadt — jede mit einem anderen Vermarktungskonzept.",
+   "sources": [
+    "https://www.pv-magazine.de/2026/10/08/maxsolar-und-energy2market-schliessen-hybrid-ppa-mit-garantiertem-mindesterloes/",
+    "https://www.presseportal.de/pm/104174/6367333"
+   ],
+   "sites": [
+    {
+     "name": "Waren (Müritz)",
+     "lat": 53.52,
+     "lon": 12.68
+    }
+   ]
+  },
+  {
+   "id": "mvv-solarcomplex-tengen",
+   "date": "2026-11-05",
+   "asset": "kaltes-bruennele",
+   "stage": "upstream",
+   "seller": {
+    "name": "Solarcomplex",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "MVV Trading",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Kaltes Brünnele",
+    "ort": "Tengen",
+    "land": "Baden-Württemberg"
+   },
+   "pv_mwp": 4.5,
+   "bess_mw": 3.6,
+   "bess_mwh": 7.2,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "pay-as-produced",
+   "price_structure": "Festpreis je eingespeister MWh",
+   "term_years": 5,
+   "start": "2027-06",
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "MVV Trading",
+   "risk_volume": "MVV Trading",
+   "dispatch": "MVV Trading",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "MVV Trading vergütet jede ins Netz eingespeiste Megawattstunde zum Festpreis und trägt die Marktpreisrisiken und -chancen. Der Speicher wird ausschließlich aus der zugehörigen Photovoltaikanlage geladen und bezieht keinen Netzstrom.",
+   "sources": [
+    "https://www.solarserver.de/2026/11/05/mvv-trading-und-solarcomplex-hybrid-ppa-fuer-photovoltaik-mit-speicher",
+    "https://www.iwr.de/news/solarcomplex-neue-solarparks-nur-noch-mit-speicher-sinnvoll-hybrid-ppa-mit-mvv-trading-news40165"
+   ],
+   "sites": [
+    {
+     "name": "Tengen",
+     "lat": 47.82,
+     "lon": 8.66
+    }
+   ]
+  },
+  {
+   "id": "mvv-maxsolar",
+   "date": "2026-06-24",
+   "asset": "maxsolar-mvv",
+   "stage": "upstream",
+   "seller": {
+    "name": "MaxSolar",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "MVV Trading",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "nicht benannt",
+    "ort": "nicht angegeben",
+    "land": "nicht angegeben"
+   },
+   "pv_mwp": 52,
+   "bess_mw": 30,
+   "bess_mwh": 60,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Vermarktung",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Festpreis",
+   "term_years": null,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "MVV Trading",
+   "risk_volume": "MVV Trading",
+   "dispatch": "MVV Trading",
+   "go": "nicht angegeben",
+   "subsidy": "gefördert",
+   "note": "Unterzeichnet auf der Intersolar Europe. Erster Festpreis-Vertrag von MVV Trading für die hybride Vermarktung einer Co-Location. Die Finanzierung übernahm die DAL Deutsche Anlagen-Leasing. Welches der MaxSolar-Projekte gemeint ist, wurde nicht mitgeteilt.",
+   "sources": [
+    "https://www.pv-magazine.de/unternehmensmeldungen/auftakt-einer-langfristigen-zusammenarbeit-mvv-trading-und-maxsolar-schliessen-ersten-festpreis-vertrag-fuer-die-hybride-vermarktung-einer-gruenen-pv-bess-co-location/"
+   ],
+   "sites": []
+  },
+  {
+   "id": "mvv-energrid-hermeshoefchen",
+   "date": "2026-05-20",
+   "asset": "hermeshoefchen",
+   "stage": "upstream",
+   "seller": {
+    "name": "Solarpark Hermeshöfchen und EnerGrid",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "MVV Trading",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Hermeshöfchen",
+    "ort": "Erkelenz",
+    "land": "Nordrhein-Westfalen"
+   },
+   "pv_mwp": 2.5,
+   "bess_mw": null,
+   "bess_mwh": 9,
+   "duration_h": null,
+   "charging": "netzgeladen",
+   "contract_type": "Vermarktung",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": null,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "MVV Trading",
+   "risk_volume": "nicht angegeben",
+   "dispatch": "MVV Trading",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Solarpark und Graustrom-Batteriespeicher teilen sich Transformator und Netzanschlusspunkt — in Deutschland noch selten. Der Speicher gehört EnerGrid, der Solarpark einem anderen Eigentümer: getrennte Eigentümer an einem Anschlusspunkt.",
+   "sources": [
+    "https://www.mvv.de/fileadmin/user_upload/Presse/Meldungen/2026/PDF/260520_MVV_Trading_vermarktet_CoLo-Grey.pdf"
+   ],
+   "sites": [
+    {
+     "name": "Erkelenz",
+     "lat": 51.08,
+     "lon": 6.32
+    }
+   ]
+  },
+  {
+   "id": "statkraft-suncatcher",
+   "date": "2026-02-28",
+   "asset": "suncatcher-sa",
+   "stage": "upstream",
+   "seller": {
+    "name": "SUNCATCHER",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "Statkraft",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Klötze II, Salzwedel, Seehausen",
+    "ort": "drei Standorte",
+    "land": "Sachsen-Anhalt"
+   },
+   "pv_mwp": 34.5,
+   "bess_mw": 12,
+   "bess_mwh": 24,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Vermarktung",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Gewinnbeteiligung",
+   "term_years": 5,
+   "start": "2026-07",
+   "end": "2031",
+   "volume": "nicht veröffentlicht",
+   "risk_price": "geteilt",
+   "risk_volume": "Statkraft",
+   "dispatch": "Statkraft",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Ende Februar 2026 geschlossen, läuft bis 2031. Die Projekte gehen in der zweiten Jahreshälfte 2026 in Betrieb und werden danach an Statkraft zur Vermarktung und Optimierung übergeben. Die Speicher werden ausschließlich aus den zugehörigen Solaranlagen geladen.",
+   "sources": [
+    "https://www.statkraft.com/newsroom/news-and-stories/2026/statkraft-and-suncatcher-agree-on-the-marketing-of-three-solar-and-battery-storage-facilities-in-germany/",
+    "https://www.energy-storage.news/green-flexibility-suncatcher-swb-and-arcelormittal-progress-large-scale-bess-projects-in-germany-totalling-324mwh/"
+   ],
+   "sites": [
+    {
+     "name": "Klötze",
+     "lat": 52.63,
+     "lon": 11.16
+    },
+    {
+     "name": "Salzwedel",
+     "lat": 52.85,
+     "lon": 11.15
+    },
+    {
+     "name": "Seehausen (Altmark)",
+     "lat": 52.89,
+     "lon": 11.75
+    }
+   ]
+  },
+  {
+   "id": "enertrag-edf-e2m",
+   "date": "2026-06-30",
+   "asset": "bruessow",
+   "stage": "upstream",
+   "seller": {
+    "name": "Enertrag",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "EDF Trading und energy2market",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Brüssow",
+    "ort": "Brüssow",
+    "land": "Brandenburg"
+   },
+   "pv_mwp": 44.5,
+   "bess_mw": 5,
+   "bess_mwh": 10,
+   "duration_h": 2,
+   "charging": "wechselnd",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "PPA für die Solaranlage, separater Tolling-Vertrag für den Speicher",
+   "term_years": 7,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "EDF Trading (Solar), energy2market (Speicher)",
+   "risk_volume": "nicht angegeben",
+   "dispatch": "energy2market",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Zwei getrennte Verträge statt eines gemeinsamen: EDF Trading nimmt den Solarstrom für sieben Jahre ab, e2m vermarktet den Speicher ebenfalls sieben Jahre über einen Tolling-Vertrag — die ersten fünf Jahre anlagengeladen, die letzten zwei mit Netzbezug. Der Netzanschluss ist überbaut auf rund 60 MW und wird mit einem weiteren Speicher von rund 20 MW und 33 MW Windleistung geteilt. e2m gehört zur EDF-Gruppe, die beiden Abnehmer sind also konzernverbunden.",
+   "sources": [
+    "https://e2m.energy/presse/enertrag-e2m-und-edf-trading-vereinbaren-langfristige-vermarktung-fuer-das-hybridprojekt-bruessow-aus-photovoltaik-und-batteriespeicher/",
+    "https://www.pv-magazine.de/2026/07/03/ppa-und-tolling-vertrag-fuer-innovatives-photovoltaikspeicher-projekt-von-enertrag/"
+   ],
+   "sites": [
+    {
+     "name": "Brüssow",
+     "lat": 53.4,
+     "lon": 14.13
+    }
+   ]
+  },
+  {
+   "id": "hep-engelhart-eppingen",
+   "date": "2026-11-04",
+   "asset": "eppingen",
+   "stage": "upstream",
+   "seller": {
+    "name": "hep global",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "Engelhart Renewables",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Eppingen-Zimmerberg",
+    "ort": "Eppingen",
+    "land": "Baden-Württemberg"
+   },
+   "pv_mwp": 11.9,
+   "bess_mw": 5,
+   "bess_mwh": 10,
+   "duration_h": 2,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "pay-as-produced",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": 10,
+   "start": "2026-11",
+   "end": "2036-12",
+   "volume": "nicht veröffentlicht",
+   "risk_price": "Engelhart Renewables",
+   "risk_volume": "Engelhart Renewables",
+   "dispatch": "Gridfuse",
+   "go": "nicht angegeben",
+   "subsidy": "nicht angegeben",
+   "note": "Engelhart nimmt die gesamte am Netzanschlusspunkt eingespeiste Menge ab. Zwei PV-Anlagen mit 8,3 und 3,6 MWp an einem Anschluss. Die Steuerung läuft über das virtuelle Kraftwerk von Gridfuse — der Abnehmer kauft, ein Dritter disponiert.",
+   "sources": [
+    "https://www.anleihen-finder.de/hep-global-und-engelhart-schliessen-10-jaehrigen-stromabnahmevertrag-ab-00074394.html"
+   ],
+   "sites": [
+    {
+     "name": "Eppingen",
+     "lat": 49.14,
+     "lon": 8.91
+    }
+   ]
+  },
+  {
+   "id": "axpo-enerparc-buettel",
+   "date": "2022-04-11",
+   "asset": "buettel",
+   "stage": "upstream",
+   "seller": {
+    "name": "ENERPARC",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "Axpo",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Büttel",
+    "ort": "Büttel",
+    "land": "Schleswig-Holstein"
+   },
+   "pv_mwp": 39,
+   "bess_mw": 12,
+   "bess_mwh": 8,
+   "duration_h": 0.67,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "Baseload-Band",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": 10,
+   "start": "2023-04",
+   "end": null,
+   "volume": "rund 35 GWh pro Jahr, davon 4 GWh über das Marktprämienmodell",
+   "risk_price": "Axpo",
+   "risk_volume": "Axpo",
+   "dispatch": "Sunnic Lighthouse (Enerparc-Handelstochter) strukturiert, Axpo vermarktet",
+   "go": "nicht angegeben",
+   "note": "Der Vorreiter: nach Angaben aller Beteiligten das erste Baseload-PPA Deutschlands. Zuschlag in der Innovationsausschreibung der Bundesnetzagentur im September 2020, PPA im April 2022 gemeldet, Anlage im April 2023 am Netz. Mit 8 MWh an 39 MWp ist der Speicher nach heutigem Maßstab winzig; wie groß das gelieferte Band war, ist nicht veröffentlicht. Die Strukturierung der volatilen Einspeisung blieb bei der Enerparc-Handelstochter Sunnic Lighthouse.",
+   "sources": [
+    "https://www.axpo.com/ch/de/newsroom/medienmitteilungen/2022/Solar-PPA-mit-ENERPARC-Axpo-Deutschland-vermarktet-Strom-aus-PV-Anlage-in-Buettel.html",
+    "https://www.pv-magazine.de/2023/04/12/enerparc-nimmt-in-schleswig-holstein-solarpark-mit-batteriespeicher-in-betrieb/",
+    "https://www.dal.de/de/im-fokus/beitraege/buettel-batteriespeicherprojekt",
+    "https://www.solarserver.de/2023/04/12/enerparc-pv-anlage-mit-batteriespeicher-am-netz/"
+   ],
+   "pv_mwac": 35,
+   "pioneer": true,
+   "subsidy": "Zuschlag Innovationsausschreibung 09/2020; 4 GWh p.a. über Marktprämie",
+   "sites": [
+    {
+     "name": "Büttel",
+     "lat": 53.9,
+     "lon": 9.23
+    }
+   ]
+  }
+ ],
+ "chains": [
+  {
+   "asset": "harnekop",
+   "title": "Harnekop: derselbe Park, zwei Verträge",
+   "steps": [
+    "sunovis-statkraft",
+    "statkraft-db-harnekop"
+   ],
+   "body": "Sunovis entwickelt und besitzt den Park Harnekop in Brandenburg mit 107 MW und einem vierstündigen Speicher. Statkraft kauft die Erzeugung über einen hybriden PPA von über zehn Jahren und verkauft daraus ab Januar 2028 rund 114 GWh pro Jahr an DB Energie — ebenfalls über zehn Jahre, einschließlich Herkunftsnachweisen. Statkraft sitzt in der Mitte: Es trägt gegenüber Sunovis das Vermarktungsrisiko und liefert gegenüber DB Energie ein bedarfsgerechtes Profil. Die Flexibilität, die DB Energie nicht abruft, vermarktet Statkraft selbst im Intraday-Markt.",
+   "lesson": "Die Marge des Zwischenhändlers ist genau die Differenz zwischen dem, was der Speicher am Markt wert ist, und dem, was beide Vertragsparteien dafür bezahlt bzw. erhalten haben. Keine der beiden Seiten sieht diese Differenz — der Benchmark auf dieser Seite macht sie sichtbar.",
+   "inferred": "Die Verknüpfung ist aus öffentlichen Angaben abgeleitet: Die Sunovis-Mitteilung nennt Harnekop als eines von zwei Projekten, die Statkraft-Mitteilung zu DB Energie nennt Harnekop als Liefergrundlage. Keine der beiden Mitteilungen nennt die jeweils andere."
+  }
+ ]
+}

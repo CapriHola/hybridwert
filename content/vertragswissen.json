@@ -1,0 +1,97 @@
+[
+ {
+  "title": "Wonach wird abgerechnet",
+  "lead": "Die Settlement-Logik entscheidet, wer das Prognoserisiko trägt — noch vor dem Preis.",
+  "items": [
+   [
+    "Pay-as-produced",
+    "Der Abnehmer nimmt ab, was die Anlage tatsächlich erzeugt, mit der vollen Mittagsspitze. Das Mengenrisiko liegt beim Abnehmer, er muss die Abweichung am Markt ausgleichen. In Deutschland die verbreitetste Struktur für reine Solar-PPAs.",
+    [
+     "Die Referenzanlage erzeugt an einem durchschnittlichen Junitag rund 100 MWh, davon gut die Hälfte zwischen 10 und 15 Uhr. Der Abnehmer bekommt genau diese 100 MWh in genau diesen Stunden und zahlt für jede den Festpreis, auch wenn der Markt mittags bei null liegt. Für Stunden mit negativem Preis sehen viele Verträge eine eigene Regel vor, etwa dass die Anlage abregelt und diese Mengen nicht bezahlt werden.",
+     "Am nächsten Tag ziehen Wolken durch, es werden 55 MWh. Braucht der Abnehmer weiterhin 100 MWh, kauft er die fehlenden 45 MWh selbst am Markt. Umgekehrt muss er an sonnigen Tagen mehr abnehmen, als er vielleicht verbraucht, und den Überschuss weiterverkaufen."
+    ]
+   ],
+   [
+    "Pay-as-nominated",
+    "Abgerechnet wird der am Vortag angemeldete Fahrplan. Weicht die Erzeugung davon ab, trägt der Verkäufer die Differenz. Für den Abnehmer ist das eine planbare Lieferung, für den Verkäufer ein Risiko, das er bepreisen muss. Die Struktur gibt es auch ohne Speicher. Der Speicher ist dabei eine Variable in der Rechnung: Er kann Abweichungen innerhalb des Tages auffangen und senkt so das Risiko, das der Verkäufer bepreisen muss.",
+    [
+     "Bis 12 Uhr am Vortag meldet der Verkäufer für jede Viertelstunde des Liefertags eine Leistung an. Diese 96 Werte sind die Abrechnungsmenge.",
+     "Angemeldet 100 MWh, erzeugt 93 MWh: Der Abnehmer erhält und bezahlt 100 MWh. Die fehlenden 7 MWh beschafft der Verkäufer, aus dem Speicher, am Intraday-Markt oder als Ausgleichsenergie."
+    ]
+   ],
+   [
+    "Baseload-Band",
+    "Der Verkäufer garantiert eine feste Leistung in jeder Stunde. Fehlmengen kauft er zu, Überschüsse verkauft er. Das ist die stärkste Form der Risikoübernahme durch den Verkäufer. Wie viel Speicher sie braucht, hängt allein davon ab, wie hoch das Band liegt.",
+    [
+     "Büttel, 2022: rund 35 GWh im Jahr sind im Mittel 4 MW, bei 35 MW Spitzenleistung. Ein Band auf dieser Höhe lässt sich im Sommer mit wenig Speicher halten.",
+     "Im Dezember erzeugt eine Anlage dieser Größe nach unserem Referenzprofil im Tagesmittel rund 24 MWh. Ein 4-MW-Band braucht 96 MWh am Tag. Ein ganzjähriges Band ist deshalb immer auch ein Zukaufvertrag."
+    ]
+   ],
+   [
+    "Geformtes Profil",
+    "Zwischen beidem: Der Verkäufer liefert ein vorher vereinbartes Profil, das zum Bedarf des Abnehmers passt. Vereinbart werden drei Dinge: die Stunden, in denen geliefert wird, die Höhe der Leistung in diesen Stunden, und die Monate, in denen die Verpflichtung gilt. Was der Speicher darüber hinaus kann, vermarktet der Verkäufer selbst.",
+    [
+     "Abendband: Lieferung täglich von 18 bis 22 Uhr mit 9,3 MW. Der Speicher der Referenzanlage (10 MW, 40 MWh) lädt zwischen 10 und 15 Uhr und gibt nach Verlusten 37,4 MWh ab. Das reicht für genau diese vier Stunden.",
+     "Morgen- und Abendschulter: 6 bis 9 Uhr und 17 bis 21 Uhr. Der Speicher fährt zwei Teilzyklen am Tag, der zweite wird am Vormittag geladen, der erste aus dem Rest des Vorabends. Passt zu Abnehmern mit Bedarfsspitzen an den Tagesrändern.",
+     "Werktagsprofil: Montag bis Freitag von 6 bis 22 Uhr, am Wochenende keine Lieferpflicht. Die Wochenenderzeugung vermarktet der Verkäufer frei, meist zu den niedrigsten Preisen der Woche.",
+     "Nur im Sommerhalbjahr: Das Abendband gilt von April bis September. Im Juni erzeugt die Referenzanlage im Tagesmittel rund 100 MWh und könnte den Speicher zweieinhalbmal füllen. Im Dezember sind es rund 12 MWh, weniger als der Speicher fasst. Von Oktober bis März wird deshalb oft pay-as-produced abgerechnet oder gar keine Form geschuldet.",
+     "Monatliche Bandhöhe: Die Stunden bleiben gleich, die Leistung wird je Monat festgelegt, etwa 9 MW von April bis August, 5 MW im Oktober, 1 bis 2 MW von November bis Februar. Das hält die Lieferpflicht nahe an dem, was die Anlage physisch kann. Wie viel das Abendband je Monat hergibt, was die gleichmäßige Form kostet und wann die Menge feststehen sollte, zeigt der Abschnitt „Das Abendband“ weiter unten."
+    ]
+   ]
+  ]
+ },
+ {
+  "title": "Wie der Preis zustande kommt",
+  "lead": "Der Festpreis ist der Marktwert des gelieferten Profils minus die Risiken, die der Abnehmer übernimmt.",
+  "items": [
+   [
+    "Maßstab ist das Lieferprofil, nicht der Baseload",
+    "Was eine Lieferung wert ist, entscheidet ihr mengengewichteter Preis. Liefert ein Profil in teuren Stunden mehr als in günstigen, ist es mehr wert als Baseload; liefert es vor allem in günstigen, weniger. Solar allein liegt weit darunter, denn Solarstrom entsteht, wenn alle Solaranlagen erzeugen: Dieser Profileffekt kostet nach unserer Rechnung rund die Hälfte des Baseload-Preises. Mit Speicher kann das Lieferprofil den Baseload übertreffen."
+   ],
+   [
+    "Der Speicher holt einen Teil zurück",
+    "Durch die Verschiebung in teurere Stunden und das Vermeiden negativer Preise. Was davon ankommt, hängt an Speicherdauer, Zyklenlimit und Netzanschluss, nicht an der Vertragsform."
+   ],
+   [
+    "Energie geht verloren",
+    "Abregelung und Lade-Entlade-Verluste senken die lieferbare Menge. Ein Preis je MWh steigt dadurch rechnerisch, die Gesamterlöse nicht. Deshalb ist es wichtig, die Bezugsmenge in einem Liefervertrag genau zu bestimmen."
+   ],
+   [
+    "Abzüge des Vermarkters",
+    "Ausgleichsenergie für Prognosefehler, Vermarktungsentgelt, Marge und Risikoabschlag. Diese Positionen sind verhandelbar und werden selten offengelegt."
+   ],
+   [
+    "Forward statt Rückblick",
+    "Ein zehnjähriger Vertrag bepreist die Terminkurve, nicht das vergangene Jahr. Die Brücke auf dieser Seite misst, was im Rückblick möglich war. Für die Preisverhandlung ist sie die Methodik, nicht die Zahl."
+   ]
+  ]
+ },
+ {
+  "title": "Worauf Abnehmer achten sollten",
+  "lead": "Die Fragen, die den Wert eines Angebots bestimmen.",
+  "items": [
+   [
+    "Wer steuert den Speicher",
+    "Optimiert der Vermarkter ihn frei, oder ist er an das Lieferprofil gebunden? Freie Optimierung bringt mehr Erlös, aber der Abnehmer sieht nicht, wie viel davon bei ihm ankommt."
+   ],
+   [
+    "Wie wird der Mehrerlös geteilt",
+    "Festpreis, Floor mit Upside-Sharing oder reine Markterlösteilung. Ein Floor ist für die Finanzierung wertvoll und für den Abnehmer teuer, weil er eine verkaufte Option ist."
+   ],
+   [
+    "Was passiert bei negativen Preisen",
+    "Wird die Lieferung ausgesetzt, und wer trägt den Ausfall? Bei mehreren Hundert negativen Stunden im Jahr ist das keine Randfrage. Ein Speicher verschiebt einen Teil dieser Mengen in Stunden mit positivem Preis.",
+    [],
+    ["Wie viel der Speicher davon auffängt", "#eread"]
+   ],
+   [
+    "Woher lädt der Speicher",
+    "Lädt er ausschließlich aus der Anlage, bleibt die gelieferte Menge vollständig ihr zurechenbar. Mit Netzladung steigt der Arbitragewert, die Zurechenbarkeit sinkt — entscheidend, sobald stündlich gematcht wird."
+   ],
+   [
+    "Gehen die Herkunftsnachweise mit",
+    "Ohne Übertragung lässt sich der Strom nicht als erneuerbar bilanzieren. Heute genügt meist ein jährlicher Abgleich. Würden stündliches und geografisches Matching Pflicht, zählte zusätzlich, aus welcher Stunde und aus welchem Netzgebiet der Nachweis stammt. Dafür braucht es noch regulatorische Anpassungen; das GHG Protocol diskutiert sie, beschlossen ist nichts. Die Entwicklung lohnt sich zu verfolgen, denn ein Speicher macht Solarstrom gerade für die Abendstunden nachweisbar."
+   ]
+  ]
+ }
+]

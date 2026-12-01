@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marktwert von Solar mit Speicher</title>
+<!--__OG__-->
+<meta name="description" content="Täglich nachgerechneter Benchmark für den Marktwert von Solarparks mit Batteriespeicher und für die Settlement-Logik hybrider Stromlieferverträge.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+.root{
+  color-scheme: light;
+  --page:#fbfaf6; --ink:#4d4b47; --ink-strong:#38362f; --ink-dark:#1f1e1b; --muted:#87837a;
+  --accent:#2d6a4a; --accent-soft:#bcd3c4; --rule:#e6e1d6; --rule-strong:#c9c1b2;
+  --s1:#1f7a3a; --s2:#d4a200; --s3:#8a857b; --bar:#3f8f4c; --bar2:#c4a24e; --pos:var(--bar); --neg:var(--bar2);
+  --wneg:#a2460a; --wpos:#3f8f4c; --wpos2:#74bd7b;
+  --surface:#ffffff;
+  --h16:#7dbd7f; --h17:#5fa862; --h18:#429348; --h19:#267d30; --h20:#09671b; --h21:#00500a; --h22:#003b00;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .root{
+    color-scheme: dark;
+    --page:#16171a; --ink:#b8b5ae; --ink-strong:#d8d5ce; --ink-dark:#efece5; --muted:#8c887f;
+    --accent:#8cc3a2; --accent-soft:#2f4a3b; --rule:#2c2d31; --rule-strong:#3e3f44;
+    --s1:#2a8a55; --s2:#ba8c00; --s3:#8c887f; --bar:#23804c; --bar2:#aa9038; --pos:var(--bar); --neg:var(--bar2);
+    --wneg:#a8500f; --wpos:#55a865; --wpos2:#55a865;
+    --surface:#1d1e21;
+    --h16:#2c6330; --h17:#347939; --h18:#3f8f45; --h19:#51a556; --h20:#69b96d; --h21:#86cd88; --h22:#a5e0a5;
+  }
+}
+:root[data-theme="dark"] .root{
+  color-scheme: dark;
+  --page:#16171a; --ink:#b8b5ae; --ink-strong:#d8d5ce; --ink-dark:#efece5; --muted:#8c887f;
+  --accent:#8cc3a2; --accent-soft:#2f4a3b; --rule:#2c2d31; --rule-strong:#3e3f44;
+  --s1:#2a8a55; --s2:#ba8c00; --s3:#8c887f; --bar:#23804c; --bar2:#aa9038; --pos:var(--bar); --neg:var(--bar2);
+    --wneg:#a8500f; --wpos:#55a865; --wpos2:#55a865;
+  --surface:#1d1e21;
+  --h16:#2c6330; --h17:#347939; --h18:#3f8f45; --h19:#51a556; --h20:#69b96d; --h21:#86cd88; --h22:#a5e0a5;
+}
+*{box-sizing:border-box} html,body{margin:0}
+body.root{background:var(--page);color:var(--ink);
+  font:400 15px/1.6 "Source Sans 3","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:1000px;margin:0 auto;padding:40px 24px 64px}
+h1{font-weight:400;font-size:30px;line-height:1.3;color:var(--accent);margin:0 0 10px;letter-spacing:-0.005em}
+h2{font-weight:400;font-size:23px;line-height:1.3;color:var(--accent);margin:0 0 10px}
+h3{font-weight:600;font-size:15px;line-height:1.45;color:var(--ink-dark);margin:0 0 4px}
+h4{font-weight:600;font-size:13.5px;line-height:1.45;color:var(--ink-strong);margin:0 0 3px}
+p{margin:0 0 12px}
+.lead{font-weight:300;font-size:20px;line-height:1.45;color:var(--ink-strong);max-width:62ch;margin-bottom:18px}
+.intro{max-width:72ch}
+body[data-page="wert"] [data-p]:not([data-p~="wert"]),
+body[data-page="vertrag"] [data-p]:not([data-p~="vertrag"]),
+body[data-page="markt"] [data-p]:not([data-p~="markt"]),
+body[data-page="methodik"] [data-p]:not([data-p~="methodik"]){display:none}
+.pnav{max-width:1180px;margin:0 auto;padding:14px 28px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.pnav .brand{color:var(--ink-dark);text-decoration:none;font-size:15.5px}
+.pnav .brand b{font-weight:600;color:var(--accent)}
+.pnav nav{display:flex;gap:20px;flex-wrap:wrap}
+.pnav nav a{font-size:13.5px;color:var(--ink);text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.pnav nav a:hover{color:var(--ink-dark)}
+.pnav nav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.selbar{position:sticky;top:0;z-index:5;background:var(--page);padding:10px 0;border-bottom:1px solid var(--rule);margin:22px 0 0}
+.selsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font-size:14px}
+.selsum .sk{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+#selsum{color:var(--ink-dark)} #selsum b{font-weight:600}
+.selbtn{font:inherit;font-size:13px;background:none;border:1px solid var(--accent-soft);color:var(--accent);padding:3px 12px;border-radius:14px;cursor:pointer}
+.selbtn:hover{border-color:var(--accent)} .selbtn[aria-expanded="true"]{background:var(--accent);color:var(--page);border-color:var(--accent)}
+.selpanel{padding-top:10px}
+.selbar+section.first{border-top:0;margin-top:0;padding-top:0}
+.selbar+section.first .hero{border-top:0;margin-top:8px}
+.selbar+section{margin-top:28px}
+.cards4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin-top:18px}
+.cards4 .card{border-top:2px solid var(--accent-soft);padding-top:12px}
+.cards4 .card h3{margin:0 0 6px} .cards4 .card p{font-size:13.5px;margin:0 0 6px}
+.more a{font-size:13px}
+.wwn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 32px;margin-top:14px}
+.wwn h3{margin:0 0 6px}
+@media (max-width:820px){.wwn{grid-template-columns:1fr}}
+.nlist{list-style:none;padding:0;margin:12px 0 0;max-width:820px}
+.nlist li{display:grid;grid-template-columns:96px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--rule)}
+.nlist time{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nlist a{font-weight:600} .nlist .d{display:block;font-size:13.5px;color:var(--ink);margin-top:2px}
+@media (max-width:760px){.cards4{grid-template-columns:1fr}.nlist li{grid-template-columns:1fr}}
+.small{font-size:13px;color:var(--muted)}
+section{border-top:1px solid var(--rule);padding-top:26px;margin-top:40px}
+section.first{border-top:0;margin-top:26px;padding-top:0}
+.note{border-left:2px solid var(--accent-soft);padding:2px 0 2px 14px;margin:14px 0;color:var(--ink-strong);max-width:72ch}
+.warn{border-left-color:#d9a441}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+a:hover{border-bottom-color:var(--accent)}
+.figs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:22px 0 0}
+.fig{flex:1 1 150px;padding:14px 20px 14px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig .v{font-weight:400;font-size:26px;line-height:1.25;color:var(--accent);font-variant-numeric:tabular-nums}
+.fig .v small{font-size:14px;color:var(--ink);margin-left:3px}
+.fig .k{font-size:12.5px;color:var(--muted);margin-top:1px}
+.fig .s{font-size:12.5px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin:20px 0 6px;font-size:13.5px}
+.ctl{display:flex;align-items:baseline;gap:8px}
+.ctl>span{color:var(--muted);font-size:12.5px}
+.opt{background:none;border:0;padding:0 0 1px;margin:0;font:inherit;color:var(--ink);cursor:pointer;border-bottom:1px solid transparent}
+.opt+.opt{margin-left:9px}
+.opt[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.opt:focus-visible,select:focus-visible,.nav:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.block{margin-top:22px}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend i.box{width:9px;height:9px;border:0;vertical-align:baseline}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule-strong);padding:7px 9px;font-size:12px;min-width:140px;z-index:5;display:none}
+.tip .th{color:var(--muted);margin-bottom:3px}
+.tip .tr{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tip .tr i{width:11px;border-top:2px solid;flex:none}
+.tip .tr b{font-weight:600;color:var(--ink-dark)}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:12.5px;color:var(--muted);padding-bottom:6px}
+th,td{text-align:right;padding:6px 9px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top;white-space:nowrap}
+thead th{border-bottom:1px solid var(--rule-strong);color:var(--muted);font-weight:600;white-space:normal;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:600;color:var(--ink-dark);border-top:1px solid var(--rule-strong);border-bottom:0}
+td.w{white-space:normal;min-width:150px;text-align:left;color:var(--ink)}
+td.name{white-space:normal;min-width:110px}
+dl.def{margin:0;display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:9px 20px}
+dl.def dt{color:var(--ink-dark);font-weight:600}
+dl.def dd{margin:0}
+.ebar{display:flex;height:22px;margin:8px 0 6px;gap:1px}
+.ebar div{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:3px 20px;font-size:13px;color:var(--muted);margin-top:8px}
+.facts b{color:var(--ink-dark);font-weight:600}
+.chain{border-left:2px solid var(--accent);padding-left:16px;margin:20px 0}
+.chain .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;margin:8px 0}
+.chain .node{border:1px solid var(--rule-strong);padding:3px 9px;color:var(--ink-dark)}
+.chain .node em{font-style:normal;color:var(--muted);font-size:12px;display:block}
+.chain .arr{color:var(--accent)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{border-left:1px solid var(--rule);padding:0 0 22px 18px;position:relative}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-3.5px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tl li.open::before{background:var(--page);border:1px solid var(--accent)}
+.tl .meta{font-size:12px;color:var(--muted);margin-bottom:5px}
+.tag{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--rule-strong);padding:0 6px;margin-right:4px;white-space:nowrap}
+.tag.v{border-color:#d9a441;color:var(--ink-strong)}
+details{margin-top:6px}
+summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+summary:hover{color:var(--accent)}
+ul.m{margin:0 0 12px;padding-left:18px}
+ul.m li{margin-bottom:5px}
+select,.nav{font:inherit;font-size:13.5px;padding:3px 6px;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink-dark)}
+.nav{cursor:pointer;min-width:28px}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-top:16px;font-size:12.5px;color:var(--muted)}
+@media (max-width:820px){
+  main{padding:28px 18px 48px}
+  h1{font-size:25px} h2{font-size:20px} .lead{font-size:17.5px}
+  .cols2,.cols3{grid-template-columns:1fr;gap:22px}
+  dl.def{grid-template-columns:1fr;gap:1px 0}
+  dl.def dd{margin-bottom:10px}
+  .fig{border-right:0;flex-basis:45%}
+}
+
+.persp{display:grid;grid-template-columns:1fr minmax(120px,170px) 1fr minmax(120px,190px) 1fr;gap:0 16px;margin:10px 0 0;align-items:stretch}
+.persp .pc{border-top:2px solid var(--accent-soft);padding:10px 0 4px}
+.persp .pc.end{border-top-color:var(--accent)}
+#tblPersp tr.em td{font-weight:600}
+#tblPersp td:not(.name),#tblPersp th{text-align:right}
+#tblPersp th:first-child{text-align:left}
+.persp .pc .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.persp .pc .v{font-size:26px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+.persp .pc .v small{font-size:14px;color:var(--ink);margin-left:3px}
+.persp .pc .s{font-size:12.5px;color:var(--muted)}
+.persp .tr{align-self:center;font-size:12.5px;color:var(--muted);border-left:1px solid var(--rule);padding:4px 0 4px 12px}
+.persp .tr b{display:block;color:var(--ink-strong);font-weight:600}
+.persp .tr .ar{color:var(--accent)}
+@media (max-width:760px){.persp{grid-template-columns:1fr}.persp .tr{border-left:0;padding:6px 0}}
+tfoot tr.sum td{border-top:2px solid var(--rule-strong);font-weight:600;color:var(--ink-strong)}
+tfoot tr.sum td .small{font-weight:400}
+.hero{display:grid;grid-template-columns:minmax(230px,5fr) 7fr;gap:34px;align-items:end;border-top:1px solid var(--rule);margin-top:22px;padding:22px 0 20px}
+.hk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hv{font-weight:300;font-size:68px;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;margin:4px 0 6px}
+.hv small{font-size:17px;color:var(--ink);margin-left:8px;letter-spacing:0}
+.hs{font-size:13.5px;color:var(--ink-strong)}
+.hcmp .row{display:grid;grid-template-columns:118px 1fr 64px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.hcmp .row span{color:var(--ink-strong)} .hcmp .row b{font-weight:600;color:var(--ink-dark);text-align:right;font-variant-numeric:tabular-nums}
+.hcmp .bar{height:12px;border-radius:0 4px 4px 0}
+.hero+.figs{margin-top:0}
+.how{border-left:2px solid var(--accent-soft);padding:2px 0 2px 16px;margin:26px 0 0;max-width:76ch}
+.how p{font-size:13.5px;margin-bottom:8px;color:var(--ink)} .how p:last-child{margin-bottom:0}
+.how b{font-weight:600;color:var(--ink-dark)}
+.read{max-width:76ch;margin-top:16px} .read p{margin-bottom:9px} .read b{font-weight:600;color:var(--ink-dark)}
+#tblDeals th,#tblDeals td{text-align:left}
+.off{color:var(--accent);font-weight:600} th.off{color:var(--accent)} td.off{color:var(--accent)}
+.off-tag{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+tr.sel td{background:var(--tint,rgba(75,130,70,.07))} tr.pick{cursor:pointer} tr.pick:hover td{color:var(--ink-dark)}
+ul.ex{margin:8px 0 0;padding:0;list-style:none}
+ul.ex li{font-size:13.5px;border-left:2px solid var(--accent-soft);padding:1px 0 1px 12px;margin-bottom:7px;color:var(--ink-strong)}
+ul.ex li::before{content:"Beispiel ";font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-right:4px}
+.mapgrid{display:grid;grid-template-columns:minmax(260px,5fr) 6fr;gap:30px;align-items:start;margin-top:12px}
+.map svg{display:block;width:100%;height:auto;max-height:560px}
+.map .st{fill:var(--tint,#f1f3ef);stroke:var(--rule-strong);stroke-width:.7}
+.map .pin{cursor:pointer;outline:none}
+.map .pin .sun{fill:var(--accent)} .map .pin .bat{fill:var(--page);stroke:var(--accent);stroke-width:1.3}
+.map .pin .ring{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:0}
+.map .pin:hover .ring,.map .pin:focus-visible .ring,.map .pin.on .ring{opacity:1}
+.map .pin.on .bat{fill:var(--accent)}
+.map text{font-size:9px;fill:var(--muted);pointer-events:none}
+.mapinfo{min-height:200px} .mapinfo h3{font-size:16px;margin-bottom:2px}
+.mapinfo .deal{border-top:1px solid var(--rule);padding:12px 0}
+.mapinfo .deal:first-of-type{border-top:0;padding-top:4px}
+.mapinfo dl{display:grid;grid-template-columns:118px 1fr;gap:2px 12px;margin:6px 0;font-size:13px}
+.mapinfo dt{color:var(--muted)} .mapinfo dd{margin:0;color:var(--ink-strong)}
+.nosite{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+:root{--tint:#f1f3ef}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){--tint:#202320}}
+:root[data-theme="dark"]{--tint:#202320}
+@media (max-width:820px){.hero,.mapgrid{grid-template-columns:1fr;gap:18px}.hv{font-size:52px}}
+
+#tblAbModel{table-layout:fixed;width:100%}
+#tblAbModel th,#tblAbModel td{text-align:left;white-space:normal;vertical-align:top;padding-right:14px}
+#tblAbModel th:nth-child(1){width:16%} #tblAbModel th:nth-child(2){width:20%}
+.tline{list-style:none;padding:0;margin:14px 0 0;border-left:2px solid var(--rule-strong);max-width:820px}
+.tline li{position:relative;display:grid;grid-template-columns:118px 1fr;gap:4px 16px;padding:6px 0 8px 16px;font-size:13.5px}
+.tline li::before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--page);border:2px solid var(--rule-strong)}
+.tline li.key::before{background:var(--accent);border-color:var(--accent)}
+.tline li.day{padding-top:14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tline li.day::before{display:none}
+.tline .tm{font-variant-numeric:tabular-nums;color:var(--ink-dark);font-weight:600}
+.tline .ev{color:var(--ink-strong)} .tline .ev small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.tline .mk{display:inline-block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-soft);padding:0 5px;margin-left:6px}
+@media (max-width:640px){.tline li{grid-template-columns:1fr}}
+
+/* Eigene Identität: Serifen für Überschriften und Kennzahlen, Sans für Text */
+h1,h2,h3,.hv,.fig .v,.brand b,.kicker+h2{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+h1{font-weight:400;letter-spacing:-0.005em}
+h2{font-weight:600;letter-spacing:0}
+h3{font-weight:600}
+.lead{font-weight:300}
+.brand b{font-weight:600;letter-spacing:.01em}
+.brand .mark{display:inline-block;vertical-align:-3px;margin-right:7px}
+</style>
+</head>
+<body class="root" data-page="__PAGE__">
+<header class="pnav">
+  <a class="brand" href="../index.html"><svg class="mark" width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><circle cx="6" cy="8" r="5" fill="#d4a200"/><rect x="13" y="3" width="8" height="10" rx="1.5" fill="none" stroke="#1f7a3a" stroke-width="1.6"/><rect x="15" y="7" width="4" height="4" fill="#1f7a3a"/></svg><b>Hybridwert</b></a>
+  <nav>
+    <a data-pg="wert" href="index.html">Marktwert</a>
+    <a data-pg="vertrag" href="vertrag.html">Vom Wert zum Vertrag</a>
+    <a data-pg="markt" href="markt.html">Markt</a>
+    <a data-pg="methodik" href="methodik.html">Methodik</a>
+  </nav>
+</header>
+<main>
+
+  <h1 id="title"></h1>
+  <p class="lead" id="lede"></p>
+
+  <div class="selbar" data-p="wert vertrag">
+    <div class="selsum">
+      <span class="sk">Gerechnet für</span>
+      <span id="selsum"></span>
+      <button type="button" class="selbtn" id="selbtn" aria-expanded="false" aria-controls="selpanel">Anpassen</button>
+    </div>
+    <div class="selpanel" id="selpanel" hidden>
+      <div class="controls" id="controls"></div>
+      <p class="small" id="vdesc"></p>
+    </div>
+  </div>
+
+  <section class="first" id="index" data-p="wert">
+
+    <div class="hero">
+      <div class="hmain">
+        <div class="hk" id="hk"></div>
+        <div class="hv"><span id="hval"></span><small>€/MWh</small></div>
+        <div class="hs" id="hsub"></div>
+      </div>
+      <div class="hcmp" id="hcmp" role="img" aria-label="Marktwert im Vergleich"></div>
+    </div>
+    <div class="figs" id="figs"></div>
+
+    <div class="cols2 block">
+      <div>
+        <h3 id="hMon">Marktwert je Monat</h3>
+        <p class="small">Erlös je MWh Solarerzeugung (Perspektive 1), in €/MWh. Der gewählte Monat ist markiert.</p>
+        <div class="legend" id="lgMon"></div>
+        <div class="chart" id="chMon"></div>
+      </div>
+      <div>
+        <h3 id="hRight"></h3>
+        <p class="small" id="dRight"></p>
+        <p class="small dnote" id="noteRight" hidden></p>
+        <div class="legend" id="lgRight"></div>
+        <div class="chart" id="chRight"></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Deutschland und die vier Regelzonen</h3>
+      <p class="small" id="dSites"></p>
+      <div class="tablewrap"><table id="tblSites"></table></div>
+      <div class="read" id="dSitesRead"></div>
+    </div>
+
+    <div class="block">
+      <h3>Die Jahre im Vergleich</h3>
+      <p class="small" id="dYears"></p>
+      <div class="tablewrap"><table id="tblYears"></table></div>
+    </div>
+
+    <div class="how">
+      <h4>Worum es geht</h4>
+      <p>Solarstrom entsteht, wenn alle Solaranlagen erzeugen. Der Preis, den er am Markt erzielt, liegt deshalb weit unter dem Durchschnittspreis. Ein Batteriespeicher am selben Netzanschluss verschiebt die Einspeisung in Stunden, in denen Strom knapp ist. Wie viel das wert ist, lässt sich aus öffentlichen Daten nachrechnen.</p>
+      <p>Diese Seite rechnet es täglich nach: für eine normierte Referenzanlage mit dem Solarprofil Deutschlands, dazu die vier Regelzonen als Bandbreite, mit offener Methodik, gegen die amtlichen Monatswerte geprüft. Das Ergebnis ist ein Benchmark für hybride Stromlieferverträge, der Wert, den ein Vermarkter mindestens erreichen muss.</p>
+      <h4>So ist das gerechnet</h4>
+      <p id="howIndex"></p>
+    </div>
+  </section>
+
+  <section id="vkarten" data-p="vertrag">
+    <h2>Worum es in diesen Verträgen geht</h2>
+    <p class="intro">Ein kombinierter Stromvermarktungsvertrag wird gegen einen Benchmark verhandelt, auch wenn im Vertrag nur ein Festpreis steht. Der Benchmark ist der Day-Ahead-Wert des nominierten Fahrplans: Baseload, korrigiert um das Solarprofil, um vermiedene Negativpreise und um den Shift, den der Speicher leistet. Der Festpreis für den Abnehmer ist dieser Wert plus das, was der Vermarkter an Risiko trägt.</p>
+    <div class="cards4">
+      <div class="card"><h3>Wonach abgerechnet wird</h3>
+        <p>Abgerechnet wird ein Lieferprofil gegen einen beobachtbaren Index, meist den Day-Ahead-Preis. Pay-as-nominated legt den Fahrplan vom Vortag zugrunde, pay-as-produced die gemessene Lieferung. Wer die Abweichung zwischen beiden trägt, gilt es in diesen Verträgen zu bestimmen.</p>
+        <p class="more"><a href="#nominiert">Nominiert gegen produziert</a></p></div>
+      <div class="card"><h3>Wie der Preis entsteht</h3>
+        <p>Vom Marktwert über Profil- und Mengenrisiko zum Festpreis. Viele komplexe Komponenten müssen hier berücksichtigt werden. Da noch kein Standard besteht und die Preisfindung von der Projektspezifikation abhängt, ist viel Expertise gefragt, um solche Verhandlungen führen zu können.</p>
+        <p class="more"><a href="#logik">Settlement-Logik</a></p></div>
+      <div class="card"><h3>Worauf Abnehmer achten</h3>
+        <p>Zuerst Preissicherheit und Klimaziele. Dann der Risikoappetit: Bei pay-as-produced trägt der Abnehmer Profil- und Ausgleichsrisiko, bei einem Band oder einem nominierten Profil der Erzeuger. Physisch oder virtuell entscheidet über Bilanzkreis und Bilanzierung. Und die Regeln der Berichterstattung: Das GHG Protocol diskutiert stündliches Matching im selben Netzgebiet, beschlossen ist das noch nicht.</p>
+        <p class="more"><a href="#wissen-sec">Wie diese Verträge funktionieren</a></p></div>
+      <div class="card"><h3>Das Abendband</h3>
+        <p>Mittags laden, abends liefern: Das Band setzt darauf, dass Strom am Abend knapper und teurer ist als zur Mittagsspitze und deshalb gefragt. Das Wetter bestimmt die Menge, die gleichmäßige Form kostet Geld, und der Zeitpunkt der Anmeldung vor oder nach der Auktion entscheidet, wer das Risiko trägt.</p>
+        <p class="more"><a href="#abendband">Das Abendband</a></p></div>
+    </div>
+    <div class="block" id="persp">
+      <h3>Vom Erlös zum Preis für den Abnehmer</h3>
+      <p class="small">Derselbe Erlös am Day-Ahead-Markt lässt sich auf zwei Mengen beziehen. Je MWh Erzeugungspotenzial macht Profile, Jahre und Konfigurationen vergleichbar; abgeregelte Stunden und Speicherverluste stecken mit null Euro im Nenner. Je gelieferter MWh ist die Grundlage für den Abnehmerpreis: Der Abnehmer bezahlt nur, was ankommt. Darauf schlägt der Vermarkter Ausgleichsenergie auf, hier zum reBAP gerechnet, sowie Vermarktungsentgelt, Marge und Risiko; diesen Posten kennt nur er, die Seite weist ihn als X aus. Pay-as-nominated, nominiert ist die Day-Ahead-Prognose.</p>
+      <div class="tablewrap"><table id="tblPersp"></table></div>
+    </div>
+  </section>
+
+  <section id="logik" data-p="vertrag">
+    <h2>Settlement-Logik</h2>
+    <p class="intro">Ein hybrider Liefervertrag wird nach dem am Vortag angemeldeten Fahrplan abgerechnet. Doch auf welche Menge bezieht sich diese Nominierung? Nicht auf die Solarprognose selbst, sondern auf den Netzfahrplan, der daraus folgt: die prognostizierte Erzeugung, ein Teil davon über den Speicher in die Abendstunden verschoben, abzüglich der Lade- und Entladeverluste. Bezahlt wird am Ende die gelieferte Menge, und genau dort liegt die Komplexität. Der Index nimmt sie heraus: Er unterstellt, dass der Fahrplan mit perfekter Day-Ahead-Voraussicht in die teuersten Viertelstunden geht, mit einem Speicher ohne Alterung. Jede Abweichung davon, in welche Richtung auch immer, ist Risiko, das der Vermarkter bepreisen muss: Prognosefehler, eine schlechtere Fahrweise als die optimale, ein alternder Speicher. Was der Fahrplan am Day-Ahead-Markt wert war, zerlegt die folgende Brücke in ihre Bestandteile, vom Durchschnittspreis bis zu dem Festpreis, den ein Abnehmer für diese Lieferung zahlt. Sie läuft durch beide Perspektiven: links je MWh Solarerzeugung, rechts je gelieferter MWh, denn bezahlt wird nur, was geliefert wird. Zwischen dem Marktwert des gelieferten Stroms und dem Festpreis liegt das Risiko, das die Utility übernimmt: Prognosefehler und Ausgleichsenergie, Vermarktung, Marge und Risiko. Diese Posten muss sie einpreisen.</p>
+    <p class="small" id="brNote"></p>
+    <div class="cols2 block">
+      <div>
+        <h3>Perspektive 1: je MWh Solarerzeugung</h3>
+        <p class="small">Der Bruttowert ist der Benchmark: perfekte Voraussicht, keine Kosten.</p>
+        <div class="chart" id="chWF"></div>
+        <ul class="m small" id="wfleg"></ul>
+      </div>
+      <div>
+        <h3>Perspektive 2: je gelieferter MWh</h3>
+        <p class="small">Vom Bruttowert zum Festpreis. Der Erlös bleibt derselbe, er wird nur auf die kleinere, tatsächlich gelieferte Menge verteilt: Abgeregelte Mengen und Speicherverluste fallen aus dem Nenner. Der höhere Wert je MWh ist also kein Mehrerlös. Was die Utility an Risiko und Aufwand trägt, kommt obendrauf.</p>
+        <div class="tablewrap"><table id="tblWF"></table></div>
+        <p class="small" id="wfnote"></p>
+      </div>
+    </div>
+    <div class="cols2 block">
+      <div>
+        <h3>Mengenbrücke</h3>
+        <p class="small">Wie viel vom Erzeugungspotenzial beim Abnehmer ankommt. Der Balken teilt die prognostizierte Solarerzeugung in drei Teile: geliefert, abgeregelt (bei negativen Preisen oder wenn Netzanschluss und Speicher ausgelastet sind) und Speicherverluste (Lade- und Entladeverluste). Der Speicherdurchsatz ist der Teil der gelieferten Menge, der über den Speicher lief.</p>
+        <div class="legend" id="lgEb"></div>
+        <div id="ebar"></div>
+        <div class="facts" id="efacts"></div>
+        <p class="small" id="eread"></p>
+      </div>
+      <div>
+        <h3>Top-Bottom-Shift</h3>
+        <p class="small">Wie viel Spread je verschobener MWh zur Verfügung stand und wie viel der Fahrplan davon geholt hat. Der Speicher wird oft nicht voll; dann speist er nur in die teuersten Viertelstunden ein. Maßstab ist deshalb der Top-Bottom-Spread für die tatsächlich gefahrene Menge: je Tag die teuersten Viertelstunden für die entladene Energie gegen die billigsten Solarviertelstunden für die geladene Energie, negative Preise als null. Die Lücke zum erzielten Wert entsteht, weil der Fahrplan Tagesgrenzen, Lade- und Netzanschlussleistung einhalten muss.</p>
+        <div class="facts" id="sfacts"></div>
+      </div>
+    </div>
+    <div class="how">
+      <h4>So ist das gerechnet</h4>
+      <p>Die Wertbrücke rechnet jede Stufe mit denselben Viertelstundenpreisen und teilt durch dieselbe Menge, das Erzeugungspotenzial. <b>Baseload</b> ist der Wert, wenn die Anlage in jeder Stunde gleich viel erzeugen würde. Der <b>Profileffekt</b> ist die Differenz zum tatsächlichen Solarprofil. <b>Vermiedene Negativpreise</b> entstehen, weil die Anlage bei Preisen unter null nicht einspeist. Der <b>Shift</b> ist der Mehrerlös des optimierten Fahrplans mit Speicher gegenüber der Anlage allein, nach Speicherverlusten.</p>
+      <p>Der <b>Top-Bottom-Spread der gefahrenen Menge</b> nimmt je Tag die Energie, die der Speicher tatsächlich entladen hat, und bewertet sie mit den teuersten Viertelstunden des Tages bei voller Entladeleistung. Dagegen steht die geladene Energie, bewertet mit den günstigsten Viertelstunden, in denen Solarstrom zum Laden da war, negative Preise als null. Geteilt durch die entladene Menge, gewichtet mit ihr über die Tage. Er sagt, was eine verschobene MWh an diesem Tag bestenfalls wert war. Die Vergleichszeile mit den teuersten vier Stunden unterstellt dagegen einen jeden Tag vollen Speicher und liegt deshalb niedriger als der erzielte Wert.</p>
+    </div>
+  </section>
+
+  <section id="nominiert" data-p="vertrag">
+    <h2>Nominiert gegen produziert</h2>
+    <div class="cols2">
+      <div>
+        <h3>Nominiert</h3>
+        <p>Die Menge, die am Vortag für jede Viertelstunde angemeldet wurde. Sie beruht auf der Wetterprognose von gestern. Bei <i>pay-as-nominated</i> ist sie die Abrechnungsmenge: Der Abnehmer bekommt und bezahlt den Fahrplan, gleichgültig, was die Anlage am Liefertag tatsächlich erzeugt. Der Index rechnet mit dieser Menge.</p>
+      </div>
+      <div>
+        <h3>Produziert</h3>
+        <p>Die Menge, die tatsächlich erzeugt wurde. Bei <i>pay-as-produced</i> ist sie die Abrechnungsmenge. Die Differenz zwischen beiden muss jemand ausgleichen, am Intraday-Markt, aus dem Speicher oder über Ausgleichsenergie. Wer das ist, legt der Vertrag fest, und dieser Punkt ist oft mehr wert als ein Euro im Festpreis.</p>
+      </div>
+    </div>
+    <div class="figs" id="devfigs"></div>
+    <div id="devread" class="read"></div>
+    <p class="small dnote" hidden></p>
+    <div class="cols2 block">
+      <div>
+        <h3>Mengenabweichung je Tag</h3>
+        <p class="small">Produziert gegenüber nominiert, in Prozent der nominierten Tagesmenge.</p>
+        <div class="legend" id="lgC"></div>
+        <div class="chart" id="chC"></div>
+      </div>
+      <div>
+        <h3>Wertabweichung je Tag</h3>
+        <p class="small">Marktwert der produzierten minus Marktwert der nominierten Menge, in €/MWh, Solar allein.</p>
+        <div class="legend" id="lgD"></div>
+        <div class="chart" id="chD"></div>
+      </div>
+    </div>
+    <div class="how">
+      <h4>So ist das gerechnet</h4>
+      <p>Nominiert ist die Day-Ahead-Prognose der Solarerzeugung der Regelzone, produziert die später gemessene Erzeugung derselben Zone, beide von SMARD. Beide Reihen werden gleich auf die Referenzanlage skaliert, damit ihr Verhältnis erhalten bleibt. Die <b>Mengenabweichung</b> eines Tages ist Tagessumme produziert geteilt durch Tagessumme nominiert, minus eins. Der <b>Viertelstundenfehler</b> summiert den Betrag der Abweichung jeder einzelnen Viertelstunde und teilt durch die nominierte Menge; er ist größer als die Tagesabweichung, weil sich Fehler innerhalb eines Tages nicht mehr aufheben dürfen. Die <b>Ausgleichsenergiekosten</b> gehören zum Vertragswert, nicht zum Marktwert. Der angemeldete Fahrplan ist zum Day-Ahead-Preis verkauft, das steckt im Bruttowert. Was in einer Viertelstunde weniger geliefert wird als angemeldet, kauft der Verkäufer zum reBAP nach; was mehr geliefert wird, bekommt er zum reBAP vergütet. Kosten je Viertelstunde sind also Abweichung mal reBAP. Beim Hybrid ist die Abweichung nicht die Solarabweichung, sondern das, was nach Umsetzung des Fahrplans übrig bleibt: Der Netzfahrplan wird zuerst bedient, der Speicher puffert. Fehlt mittags Solarstrom, lädt er weniger, und die Fehlmenge erscheint am Abend, wenn er leer ist. Zum Vergleich steht dieselbe Rechnung für Solar allein daneben. Gerechnet ist ohne Nachhandel am Intraday-Markt, also so, als liefe jede Abweichung in die Ausgleichsenergie. Der qualitätsgesicherte reBAP stammt von netztransparenz.de und erscheint mit rund zehn Tagen Verzug.</p>
+    </div>
+  </section>
+
+  <section id="monate" data-p="wert">
+    <h2 id="hMonate">Monatswerte</h2>
+    <p class="intro">Alle Werte in €/MWh. Die mit <span class="off">amtlich</span> markierten Spalten sind die Monatswerte der Übertragungsnetzbetreiber von netztransparenz.de, unverändert übernommen. Daneben steht jeweils unsere Nachrechnung aus den Viertelstundendaten.</p>
+    <div class="tablewrap"><table id="tblMon"></table></div>
+    <p class="small" id="monnote"></p>
+  </section>
+
+  <section id="tag" data-p="wert">
+    <h2>Ein Liefertag im Detail</h2>
+    <div class="controls">
+      <div class="ctl">
+        <button class="nav" id="prev" type="button" aria-label="Vorheriger Tag">‹</button>
+        <select id="day" aria-label="Liefertag"></select>
+        <button class="nav" id="next" type="button" aria-label="Nächster Tag">›</button>
+      </div>
+    </div>
+    <p class="small dnote" hidden></p>
+    <div class="facts" id="dayfacts"></div>
+    <div id="dayread" class="read"></div>
+    <div class="block">
+      <h3>Leistung in MW</h3>
+      <div class="legend" id="lgE"></div>
+      <div class="chart" id="chE"></div>
+    </div>
+    <div class="cols2 block">
+      <div><h3>Day-Ahead-Preis in €/MWh</h3><div class="chart" id="chF"></div></div>
+      <div><h3>Speicherfüllstand in MWh</h3><div class="chart" id="chG"></div></div>
+    </div>
+    <div class="how">
+      <h4>So liest man den Tag</h4>
+      <p>Die gelbe Linie ist die nominierte Solarerzeugung, die gestrichelte graue die produzierte. Die grüne Linie ist, was die Anlage mit Speicher laut Fahrplan einspeist. Liegt Grün unter Gelb, lädt der Speicher; liegt Grün über Gelb oder läuft es nach Sonnenuntergang weiter, entlädt er. Leistung und Preis sind als Treppe gezeichnet, weil jeder Wert für eine ganze Viertelstunde gilt. Der Fahrplan wird für jeden Liefertag einzeln optimiert, mit Blick auf die Preise bis zum nächsten Mittag. Gezeigt werden die letzten 31 Tage für die Standardkonfiguration des gewählten Profils.</p>
+      <p>Der Speicher lädt nur aus der Anlage, nie aus dem Netz. Jeder Anstieg des Füllstands kommt also aus der Solarerzeugung derselben Viertelstunde. Weil der Optimierer die Preise jeder Viertelstunde einzeln kennt, wechselt er oft im Viertelstundentakt: Er entlädt in einer teuren Viertelstunde und lädt in der nächsten, billigeren wieder aus der Sonne nach, oder er setzt eine Viertelstunde aus, wenn sie ein paar Euro billiger ist als die folgende. Das lohnt sich, sobald der Preisabstand die Verluste von rund 13 % für Laden und Entladen deckt. Ein Rest im Speicher am Abend wird über Nacht gehalten, wenn der Morgen teurer ist als der Abend.</p>
+    </div>
+  </section>
+
+  <section id="abendband" data-p="vertrag">
+    <h2>Das Abendband: Menge, Verteilung, Zeitpunkt</h2>
+    <p class="intro">Ein Abendband ist die naheliegende Form für einen Solarpark mit Speicher: mittags laden, abends liefern. Vorab ein Blick auf die Abendpreise selbst. Danach entscheiden drei Fragen, was es wert ist und wer welches Risiko trägt. Wie viel abends überhaupt geliefert werden kann, bestimmt das Wetter am Mittag. Ob die Lieferung gleichmäßig über die Abendstunden geht oder in die teuersten Viertelstunden, bestimmt den Preis. Und wann die Menge feststeht, vor oder nach der Day-Ahead-Auktion, bestimmt, wer das Wetter trägt.</p>
+
+    <h3 class="block">1. Die Abendpreise seit 2019</h3>
+    <p class="small">Mittlerer Day-Ahead-Preis je Abendstunde, Gebotszone DE-LU. Gilt für alle Regelzonen und hängt nicht vom Speicher ab. Die Stunde ist nach ihrem Beginn benannt: „19 Uhr“ heißt 19:00 bis 20:00.</p>
+    <div class="controls" id="epCtl"></div>
+    <div class="legend" id="lgEp"></div>
+    <div class="chart" id="chEp"></div>
+    <p class="small" id="epNote"></p>
+    <div class="facts" id="epFacts"></div>
+    <div class="read" id="epRead"></div>
+
+    <h3 class="block">2. Wie viel abends geliefert werden kann</h3>
+    <div class="controls" id="abCtl"></div>
+    <p class="small" id="abScope"></p>
+    <div class="facts" id="abFacts1"></div>
+    <p class="small">Lieferbare Abendmenge je Tag in MWh, je Monat: Median und die Spanne, in der acht von zehn Tagen liegen.</p>
+    <div class="legend" id="lgAb1"></div>
+    <div class="chart" id="chAb1"></div>
+    <div class="read" id="abRead1"></div>
+
+    <h3 class="block">3. Gleichmäßig oder in die teuersten Viertelstunden</h3>
+    <div class="facts" id="abFacts2"></div>
+    <div class="cols2">
+      <div>
+        <p class="small" id="abCap2">Preis der Form je Monat: Mehrerlös der teuersten Viertelstunden gegenüber dem gleichmäßigen Band, in € je gelieferter MWh.</p>
+        <div class="chart" id="chAb2"></div>
+      </div>
+      <div>
+        <p class="small">In welcher Stunde die teuerste Abend-Viertelstunde lag, Anteil der Tage in Prozent.</p>
+        <div class="chart" id="chAb3"></div>
+      </div>
+    </div>
+    <div class="read" id="abRead2"></div>
+
+    <h3 class="block">4. Wann die Menge feststeht</h3>
+    <p class="small">Drei Vertragsvarianten, unterschieden nach dem Zeitpunkt der Nominierung und danach, wer den Speicher optimiert. Darunter die Fristen vom Vortag bis zur Lieferung.</p>
+    <ol class="tline" id="abTime"></ol>
+    <div class="tablewrap block"><table id="tblAbModel"></table></div>
+    <div class="facts" id="abFacts3"></div>
+    <div class="read" id="abRead3"></div>
+
+    <div class="how">
+      <h4>So ist das gerechnet</h4>
+      <p><b>Abendpreise:</b> einfacher Mittelwert der Day-Ahead-Preise je Stunde über alle Tage des gewählten Zeitraums; bis September 2025 Stunden-, danach Viertelstundenpreise. „% des Mittels“ teilt durch den Mittelwert aller Stunden desselben Zeitraums, also durch den Baseload-Preis.</p>
+      <p><b>Abendband:</b> bewusst einfache Näherung, nicht der Optimierer des Index, gerechnet für die Referenzanlage mit dem gewählten Profil und einem Speicher von 10 MW. Mit 2 Stunden (20 MWh) gilt das Band von 17 bis 22 Uhr, mit 4 Stunden (40 MWh) von 18 bis 22 Uhr, dem Vierstundenfenster mit den höchsten Preisen seit 2023. Der Speicher lädt nur im gewählten Ladefenster aus der Anlage, höchstens mit seiner Leistung, bis er voll ist, und gibt das Geladene abends nach Lade- und Entladeverlusten ab. <b>Gleichmäßig</b> heißt: dieselbe Leistung in jeder Viertelstunde des Bandes. <b>Teuerste Viertelstunden</b> heißt: dieselbe Energie mit voller Leistung in die teuersten Viertelstunden ab 16 Uhr, bewertet mit den Day-Ahead-Preisen, also mit dem Wissen nach der Auktion. Beide Werte sind gewichtet mit der täglichen Abendmenge.</p>
+      <p>Für den <b>Prognosefehler</b> wird die Abendmenge aus der Day-Ahead-Prognose der Übertragungsnetzbetreiber angemeldet. Liefert die tatsächliche Erzeugung weniger, wird die Fehlmenge im Band zum mittleren reBAP der Abendstunden nachgekauft. Mehrmengen sind nicht gegengerechnet; sie bleiben im Speicher oder werden frei verkauft. Bis September 2025 gab es am Day-Ahead-Markt nur Stundenpreise, der Preis der Form fällt dort kleiner aus.</p>
+      <p>Geprüft und nicht übernommen: ein Band, das mit der Jahreszeit wandert (Oktober bis Februar 16 bis 20 Uhr, sonst 18 bis 22 Uhr). Für den 4-Stunden-Speicher in Nordost brachte es von November 2025 bis Oktober 2026 nur rund 1,5 € je MWh mehr als das feste Band, weil die Abendpreise im Winter flach verlaufen.</p>
+    </div>
+  </section>
+
+  <section id="wissen-sec" data-p="vertrag">
+    <h2>Wie diese Verträge funktionieren</h2>
+    <p class="intro">Die Begriffe hinter der Wertbrücke, mit Beispielen an der Referenzanlage: 20 MWp Solar, 10 MW und 40 MWh Speicher.</p>
+    <div id="wissen"></div>
+  </section>
+
+
+  <section id="register" data-p="markt">
+    <h2>Register gezeichneter Verträge</h2>
+    <p class="intro">Öffentlich bekannte Verträge für Solarparks mit Batteriespeicher in Deutschland, nach einem einheitlichen Schema. Jeder Eintrag ist ein Vertrag zwischen zwei Parteien, nicht ein Projekt.</p>
+    <div class="controls" id="dealctl"></div>
+    <div id="viewTable"><div class="tablewrap"><table id="tblDeals"></table></div></div>
+    <div id="viewMap" hidden>
+      <div class="mapgrid">
+        <div class="map" id="map"></div>
+        <div class="mapinfo" id="mapinfo" aria-live="polite"></div>
+      </div>
+      <p class="small" id="mapnote"></p>
+    </div>
+    <p class="small" id="dealnote"></p>
+    <details><summary>Schema und Felder</summary><div id="schema" class="block"></div></details>
+  </section>
+
+  <section id="kette" data-p="markt">
+    <h2>Vertragskette</h2>
+    <p class="intro">Dieselbe Anlage kann mehrfach verkauft werden: vom Entwickler an einen Händler, vom Händler an einen Endabnehmer. Wer in der Mitte sitzt, verdient an der Differenz. Öffentlich belegen lässt sich das bisher an einem Fall.</p>
+    <div id="chains"></div>
+  </section>
+
+
+  <section id="rahmen" data-p="markt">
+    <h2>Rahmenbedingungen</h2>
+    <p class="intro">Was den Wert eines hybriden Liefervertrags von außen bestimmt, und was sich daran ändern könnte.</p>
+    <ul class="tl" id="policy"></ul>
+  </section>
+
+  <section id="ueber" data-p="methodik">
+    <h2>Das Wie und das Warum und das Was Nicht</h2>
+    <div class="wwn">
+      <div>
+        <h3>Das Wie</h3>
+        <p class="small">Der Index beruht ausschließlich auf öffentlichen Daten. Day-Ahead-Preise der Gebotszone DE-LU, Erzeugungsprognose, gemessene Erzeugung und installierte Leistung der Photovoltaik kommen von SMARD, der Marktdatenplattform der Bundesnetzagentur, unter CC BY 4.0, Quelle Bundesnetzagentur | SMARD.de. Amtlicher Marktwert Solar und reBAP kommen von netztransparenz.de.</p>
+        <p class="small">Der gesamte Rechenweg ist offen einsehbar, jede Monatszahl wird gegen den amtlichen Marktwert Solar geprüft und die Abweichung ausgewiesen. Die Methodik lehnt sich an den BESS-Co-Location-Index von BET Consulting und energy2market an und weicht in benannten Punkten davon ab; die Abweichungen stehen unten im Methodenteil.</p>
+      </div>
+      <div>
+        <h3>Das Warum</h3>
+        <p class="small">Ökonom und Energiemarktexperte mit Neugier für innovative Finanzierungskonzepte von erneuerbaren Energien und Speichern. Und weil es mir ziemlich viel Spaß macht.</p>
+        <p class="small"><a href="https://www.linkedin.com/in/sebastianglibic/" rel="me noopener" target="_blank">Sebastian Glibic auf LinkedIn</a></p>
+      </div>
+      <div>
+        <h3>Das Was Nicht</h3>
+        <p class="small">Förderung, Regelleistung, Intraday-Handel, Netzentgelte, Betriebskosten, Degradation. Der Marktwert ist ein Benchmark für idealisierte Anlagen am Day-Ahead-Markt, keine Prognose für ein konkretes Projekt. Ausgleichsenergie fehlt im Marktwert, wird aber im Settlement-Vergleich zum reBAP gerechnet, als Fall ohne Nachhandel am Intraday-Markt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pruefung" data-p="methodik">
+    <h2>Datenprüfung</h2>
+    <p class="intro">Zwei Prüfungen gegen die amtlichen Monatswerte. Erstens der Baseload: unser Monatsmittel der Viertelstundenpreise gegen den amtlichen Spotmarktpreis. Zweitens das Erzeugungsprofil: derselbe Rechenweg, den der Index nutzt, angewandt auf die nationale Erzeugung und gegen den amtlichen Marktwert Solar gestellt. „Roh" ist das unkorrigierte Flottenprofil, „kalibriert" das Profil mit der Formkorrektur des jeweiligen Jahres.</p>
+    <div class="facts" id="valfacts"></div>
+    <div id="valread" class="read"></div>
+    <div class="tablewrap"><table id="tblVal"></table></div>
+  </section>
+
+  <section id="methodik" data-p="methodik">
+    <h2>Methodik</h2>
+    <div id="method"></div>
+  </section>
+
+  <section id="notizen" data-p="markt">
+    <h2>Notizen</h2>
+    <p class="intro">Kurze Stücke zum Markt: Regulierung, Verträge, Jahresrückblicke.</p>
+    <ul class="nlist" id="nlist"></ul>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+window.DAILY_INLINE = /*__DAILY__*/null;
+</script>
+<script>
+(function () {
+  const D = DATA, M = D.meta, C = M.config, B = D.base, DATES = D.dates;
+  const $ = s => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  const nf = n => new Intl.NumberFormat("de-DE", {minimumFractionDigits:n, maximumFractionDigits:n});
+  const fmt = (v,n=1,u="") => (v===null||v===undefined||isNaN(v)) ? "–" : nf(n).format(v)+(u?" "+u:"");
+  const dDE = iso => iso && iso.length>=10 ? iso.slice(8,10)+"."+iso.slice(5,7)+"."+iso.slice(0,4) : (iso||"–");
+  const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const svg=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+  const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e;};
+  const lastIdx=a=>{for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1;};
+
+  function ticks(lo,hi,n){
+    if(lo===hi){lo-=1;hi+=1;}
+    const raw=(hi-lo)/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+    const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);
+    const out=[]; for(let v=Math.floor(lo/step)*step; v<=hi+step*0.999; v+=step) out.push(+v.toFixed(10));
+    return out;
+  }
+  const dateTicks=(labels,w)=>{
+    let idx=labels.map((l,i)=>l.slice(8)==="01"?i:-1).filter(i=>i>=0);
+    if(idx.length<3){const s=Math.max(1,Math.ceil(labels.length/Math.max(2,Math.floor(w/64))));return labels.map((_,i)=>i).filter(i=>i%s===0).map(i=>[i,labels[i].slice(8)+"."+labels[i].slice(5,7)+"."]);}
+    const skip=Math.ceil(idx.length/Math.max(2,Math.floor(w/56)));
+    return idx.filter((_,k)=>k%skip===0).map(i=>[i,MON[+labels[i].slice(5,7)-1]+" "+labels[i].slice(2,4)]);
+  };
+  const timeTicks=(labels,w)=>{const e=w<380?6:4;return labels.map((l,i)=>[i,l]).filter(([i,l])=>l.slice(3)==="00"&&+l.slice(0,2)%e===0);};
+
+  function legend(host,items){
+    host.replaceChildren();
+    items.forEach(s=>{const sp=el("span",null,null,host);const i=el("i",s.box?"box":null,null,sp);
+      if(s.box)i.style.background=s.color;else i.style.borderTopColor=s.color;sp.appendChild(document.createTextNode(" "+s.name));});
+  }
+  const tooltip=h=>h.querySelector(".tip")||el("div","tip",null,h);
+  function placeTip(tip,host,x){tip.style.display="block";const w=tip.offsetWidth,W=host.clientWidth;
+    tip.style.left=Math.max(0,Math.min(W-w,x+12+w>W?x-w-12:x+12))+"px";tip.style.top="2px";}
+
+  function frame(host,o,lo,hi){
+    host.querySelectorAll("svg").forEach(n=>n.remove());
+    const W=Math.max(260,host.clientWidth),H=o.height||210,m={l:o.left||44,r:o.right||6,t:10,b:22};
+    const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":o.aria||""},host);
+    const tk=ticks(lo,hi,o.yTicks||4),y0=tk[0],y1=tk[tk.length-1];
+    const y=v=>m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));
+    tk.forEach(v=>{svg("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:v===0?"var(--rule-strong)":"var(--rule)","stroke-width":1},s);
+      const t=svg("text",{x:m.l-7,y:y(v)+4,"text-anchor":"end"},s);t.textContent=nf(o.tickDigits||0).format(v);});
+    return {s,W,H,m,y};
+  }
+
+  function lineChart(host,o){
+    const n=o.labels.length,all=[].concat(...o.series.map(s=>s.values)).filter(v=>v!=null);
+    if(!all.length){host.querySelectorAll("svg").forEach(x=>x.remove());return;}
+    let lo=Math.min(...all),hi=Math.max(...all); if(o.zero){lo=Math.min(lo,0);hi=Math.max(hi,0);}
+    const f=frame(host,o,lo,hi),{s,W,H,m,y}=f;
+    const x=i=>m.l+(W-m.l-m.r)*(n===1?0.5:i/(n-1));
+    o.xTicks(o.labels,W-m.l-m.r).forEach(([i,txt])=>{const t=svg("text",{x:x(i),y:H-5,"text-anchor":"middle"},s);t.textContent=txt;});
+    const dx=n>1?(W-m.l-m.r)/(n-1):0;
+    o.series.forEach(se=>{let p="",pen=false;
+      if(o.step){   // Viertelstundenprodukte: Wert gilt bis zum naechsten Zeitpunkt, als Treppe zeichnen
+        se.values.forEach((v,i)=>{if(v==null){if(pen)p+="H"+Math.min(x(i),W-m.r).toFixed(1);pen=false;return;}
+          p+=pen?"H"+x(i).toFixed(1)+"V"+y(v).toFixed(1):"M"+x(i).toFixed(1)+","+y(v).toFixed(1);pen=true;});
+        if(pen)p+="H"+Math.min(x(n-1)+dx,W-m.r).toFixed(1);
+      } else
+      se.values.forEach((v,i)=>{if(v==null){pen=false;return;}p+=(pen?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);pen=true;});
+      const at={d:p,fill:"none",stroke:se.color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"};
+      if(se.dash)at["stroke-dasharray"]=se.dash;
+      svg("path",at,s);
+      if(o.markers)se.values.forEach((v,i)=>{if(v!=null)svg("circle",{cx:x(i),cy:y(v),r:i===o.mark?4.5:2.6,fill:i===o.mark?se.color:"var(--page)",stroke:se.color,"stroke-width":1.6},s);});});
+    if(o.endLabels){const lab=[];o.series.forEach(se=>{if(!se.end)return;let i=se.values.length-1;while(i>=0&&se.values[i]==null)i--;if(i<0)return;lab.push({i,y:y(se.values[i]),t:se.end,c:se.color});});
+      lab.sort((a,b)=>a.y-b.y);for(let k=1;k<lab.length;k++)if(lab[k].y-lab[k-1].y<11)lab[k].y=lab[k-1].y+11;
+      const over=lab.length?lab[lab.length-1].y-(H-m.b):0;if(over>0)lab.forEach(l=>{l.y-=over;});
+      lab.forEach(l=>{const t=svg("text",{x:x(l.i)+6,y:l.y+4,"text-anchor":"start",fill:"var(--ink)"},s);t.textContent=l.t;});}
+    if(o.mark!=null&&o.mark>=0)svg("line",{x1:x(o.mark),x2:x(o.mark),y1:m.t,y2:H-m.b,stroke:"var(--rule-strong)","stroke-width":1,"stroke-dasharray":"2 3"},s);
+    const cross=svg("line",{y1:m.t,y2:H-m.b,stroke:"var(--rule-strong)","stroke-width":1,visibility:"hidden"},s);
+    const dots=o.series.map(se=>svg("circle",{r:3.5,fill:se.color,stroke:"var(--page)","stroke-width":2,visibility:"hidden"},s));
+    const hit=svg("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent",tabindex:0},s);
+    const tip=tooltip(host);
+    const show=i=>{cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("visibility","visible");
+      tip.replaceChildren();el("div","th",o.tipLabel?o.tipLabel(o.labels[i]):o.labels[i],tip);
+      o.series.forEach((se,k)=>{const v=se.values[i];
+        if(v==null)dots[k].setAttribute("visibility","hidden");
+        else{dots[k].setAttribute("cx",x(i));dots[k].setAttribute("cy",y(v));dots[k].setAttribute("visibility","visible");}
+        const r=el("div","tr",null,tip);el("i",null,null,r).style.borderTopColor=se.color;
+        el("b",null,fmt(v,o.digits==null?1:o.digits,o.unit),r);el("span",null,se.name,r);});
+      placeTip(tip,host,x(i)*host.clientWidth/W);};
+    const hide=()=>{cross.setAttribute("visibility","hidden");dots.forEach(c=>c.setAttribute("visibility","hidden"));tip.style.display="none";};
+    let cur=n-1;
+    hit.addEventListener("pointermove",e=>{const b=hit.getBoundingClientRect();cur=Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left)/b.width*(n-1))));show(cur);});
+    hit.addEventListener("pointerleave",hide);hit.addEventListener("blur",hide);hit.addEventListener("focus",()=>show(cur));
+    hit.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")cur=Math.max(0,cur-1);else if(e.key==="ArrowRight")cur=Math.min(n-1,cur+1);else return;e.preventDefault();show(cur);});
+  }
+
+  function barChart(host,o){
+    const n=o.labels.length,vals=o.values.filter(v=>v!=null);
+    if(!vals.length){host.querySelectorAll("svg").forEach(x=>x.remove());return;}
+    const f=frame(host,o,Math.min(0,...vals),Math.max(0,...vals)),{s,W,H,m,y}=f;
+    const band=(W-m.l-m.r)/n,bw=Math.max(1,Math.min(22,band-2)),x=i=>m.l+band*i+(band-bw)/2;
+    o.xTicks(o.labels,W-m.l-m.r).forEach(([i,txt])=>{const t=svg("text",{x:x(i)+bw/2,y:H-5,"text-anchor":"middle"},s);t.textContent=txt;});
+    const bars=o.values.map((v,i)=>{
+      if(v==null)return null;
+      const a=y(0),b=y(v),r=Math.min(3,bw/2,Math.abs(a-b)),dir=v>=0?1:-1,X=x(i);
+      const col=o.colorAt?o.colorAt(i,v):(v>=0?"var(--pos)":"var(--neg)");
+      return svg("path",{d:`M${X},${a}V${b+dir*r}Q${X},${b} ${X+r},${b}H${X+bw-r}Q${X+bw},${b} ${X+bw},${b+dir*r}V${a}Z`,fill:col},s);});
+    if(o.flags)o.flags.forEach((fl,i)=>{if(fl)svg("rect",{x:x(i)+bw/2-2,y:m.t-7,width:4,height:4,fill:"var(--s3)"},s);});
+    const hit=svg("rect",{x:m.l,y:0,width:W-m.l-m.r,height:H-m.b,fill:"transparent",tabindex:0},s);
+    const tip=tooltip(host);
+    const show=i=>{bars.forEach((b,k)=>b&&b.setAttribute("opacity",k===i?1:0.4));
+      tip.replaceChildren();el("div","th",o.tipLabel(o.labels[i]),tip);
+      const r=el("div","tr",null,tip);
+      el("b",null,o.values[i]==null?"kein Wert":(o.values[i]>0&&o.signed?"+":"")+fmt(o.values[i],o.digits,o.unit),r);
+      if(o.tipExtra){const t=o.tipExtra(o.labels[i]);if(t)el("div","th",t,tip);}
+      if(o.flags&&o.flags[i])el("div","th",o.flagText(i),tip);
+      placeTip(tip,host,(x(i)+bw/2)*host.clientWidth/W);};
+    const hide=()=>{bars.forEach(b=>b&&b.removeAttribute("opacity"));tip.style.display="none";};
+    let cur=n-1;
+    hit.addEventListener("pointermove",e=>{const b=hit.getBoundingClientRect();cur=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left)/b.width*n)));show(cur);});
+    hit.addEventListener("pointerleave",hide);hit.addEventListener("blur",hide);hit.addEventListener("focus",()=>show(cur));
+    hit.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")cur=Math.max(0,cur-1);else if(e.key==="ArrowRight")cur=Math.min(n-1,cur+1);else return;e.preventDefault();show(cur);});
+  }
+
+  function waterfall(host,o){
+    host.querySelectorAll("svg").forEach(n=>n.remove());
+    const W=Math.max(280,host.clientWidth),H=o.height||250,m={l:4,r:4,t:18,b:34};
+    const st=o.steps; let run=0; const segs=[];
+    st.forEach(x=>{
+      if(x.kind==="start"){segs.push({x0:0,x1:x.value,...x});run=x.value;}
+      else if(x.kind==="total"){segs.push({x0:0,x1:x.value,...x});}
+      else{segs.push({x0:run,x1:run+x.value,...x});run+=x.value;}
+    });
+    const all=segs.flatMap(s=>[s.x0,s.x1]).concat([0]);
+    const tk=ticks(Math.min(...all),Math.max(...all),4),y0=tk[0],y1=tk[tk.length-1];
+    const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":o.aria||""},host);
+    const bw=(W-m.l-m.r)/segs.length, bar=Math.min(42,bw-12);
+    const y=v=>m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));
+    tk.forEach(v=>{if(v===0)svg("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:"var(--rule)","stroke-width":1},s);});
+    let npos=0;const col=sg=>sg.kind==="neg"?"var(--wneg)":sg.kind==="pos"?(sg.short==="Speicher-Shift"||npos++>0?"var(--wpos)":"var(--wpos2)"):"var(--s3)";
+    segs.forEach((sg,i)=>{
+      const X=m.l+bw*i+(bw-bar)/2, a=y(sg.x0), b=y(sg.x1);
+      const top=Math.min(a,b), h=Math.max(2,Math.abs(a-b));
+      svg("rect",{x:X,y:top,width:bar,height:h,fill:col(sg)},s);
+      if(i<segs.length-1&&sg.kind!=="total"){
+        const nx=m.l+bw*(i+1)+(bw-bar)/2;
+        svg("line",{x1:X+bar,x2:nx,y1:y(sg.x1),y2:y(sg.x1),stroke:"var(--rule-strong)","stroke-width":1},s);
+      }
+      const lab=svg("text",{x:X+bar/2,y:top-6,"text-anchor":"middle"},s);
+      lab.setAttribute("fill","var(--ink-dark)");
+      lab.textContent=(sg.kind==="pos"&&sg.value>0?"+":"")+nf(0).format(sg.value);
+      const max=Math.max(6,Math.floor(bw/6.5));
+      const words=(sg.short||sg.name).split(" ");const lines=[];let cur="";
+      words.forEach(w=>{if(cur&&(cur+" "+w).trim().length>max){lines.push(cur.trim());cur=w;}else cur+=" "+w;});
+      if(cur.trim())lines.push(cur.trim());
+      lines.slice(0,2).forEach((ln,k)=>{const t=svg("text",{x:X+bar/2,y:H-m.b+13+k*11,"text-anchor":"middle"},s);t.textContent=ln;});
+    });
+  }
+
+  // ----------------------------------------------------------------- Zustand
+  const SITES = D.sites, SK = Object.keys(SITES), P = M.periods, ZK_ALL = () => SK.filter(k => k !== "deutschland");
+  // Kern entpacken: Zeitraumwerte liegen spaltenweise vor, Tagesdaten kommen je Profil nach.
+  const inflate=c=>{const o={};if(!c||!c.days)return o;const f=Object.keys(c);
+    P.forEach((p,i)=>{if(c.days[i]==null)return;const r={};f.forEach(k=>{r[k]=c[k][i];});o[p.key]=r;});return o;};
+  const noDaily=()=>({mv_pv:[],mv_hyb:[],uplift_mw:[],cycles:[],provisional:[],later_pct:[]});
+  SK.forEach(k=>{const s=SITES[k];s.dev=inflate(s.dev);if(s.abend)Object.values(s.abend.cases).forEach(c=>{c.periods=inflate(c.periods);});s.dev_vol_pct=[];s.detail={};
+    Object.values(s.variants).forEach(v=>{v.periods=inflate(v.periods);v.daily=noDaily();});
+    if(s.pap){s.pap.periods=inflate(s.pap.periods);s.pap.daily={mv_pv:[]};}
+    Object.values(s.bridge).forEach(b=>{b.steps.forEach(x=>{x.name=(M.bridge_names||{})[x.short]||x.short;});
+      b.addons=b.addons.map((v,i)=>({name:(M.addon_names||[])[i]||"",value:v}));});});
+  const DSTATE={};
+  const attach=(k,j)=>{const s=SITES[k];s.dev_vol_pct=j.dev_vol_pct||[];s.detail=j.detail||{};
+    if(s.pap)s.pap.daily={mv_pv:j.pap_mv_pv||[]};
+    Object.entries(j.variants||{}).forEach(([c,d])=>{if(s.variants[c])s.variants[c].daily=Object.assign(noDaily(),d);});DSTATE[k]="ok";};
+  function ensureDaily(){const k=site;if(DSTATE[k])return;
+    if(window.DAILY_INLINE&&window.DAILY_INLINE[k]){attach(k,window.DAILY_INLINE[k]);return;}
+    if(typeof fetch!=="function"){DSTATE[k]="error";return;}
+    DSTATE[k]="loading";
+    fetch("daily-"+k+".json").then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json();})
+      .then(j=>{attach(k,j);if(site===k)all();}).catch(()=>{DSTATE[k]="error";if(site===k)all();});}
+  const dailyNote=()=>DSTATE[site]==="ok"?"":DSTATE[site]==="error"?"Die Tagesdaten dieses Profils konnten nicht geladen werden. Monats- und Jahreswerte sind davon nicht betroffen.":"Tagesdaten werden geladen …";
+  const PM = P.filter(p=>p.month!=null), YEARS = [...new Set(P.map(p=>p.year))];
+  const MONL = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  let site = M.default_site, ck = M.default_cfg;
+  let selYear = YEARS[YEARS.length-1], selMonth = 0;          // 0 = ganzes Jahr
+  let upUnit = "mw";                                           // Mehrerlös je MW Speicher oder je MWh Potenzial
+  const S = () => SITES[site], V = () => S().variants[ck] || S().variants[M.default_cfg];
+  const pk = () => selMonth ? selYear+"-"+String(selMonth).padStart(2,"0") : String(selYear);
+  const per = () => P.find(p=>p.key===pk());
+  const plabel = () => {const p=per(); return p ? p.label + (p.partial ? " (bis "+dDE(lastDayOf(p.key))+", "+p.days+" Tage)" : "") : "";};
+  const dayIdx = key => DATES.map((d,i)=>d.startsWith(key)?i:-1).filter(i=>i>=0);
+  const lastDayOf = key => {const ix=dayIdx(key);return ix.length?DATES[ix[ix.length-1]]:null;};
+  const parseC = k => {const [r,d,g]=k.split("_");return {r:+r,d:parseFloat(d),g:+g};};
+  const CK = Object.keys(SITES[SK[0]].variants);
+  const uniq = f => [...new Set(CK.map(k=>f(parseC(k))))].sort((a,b)=>a-b);
+  const sgn = (v,n=1,u="") => v==null ? "–" : (v>0?"+":"")+fmt(v,n,u);
+  const mean = a => a.length ? a.reduce((p,c)=>p+c,0)/a.length : null;
+  const fact = (host,k,v) => {const s=el("span",null,k+" ",host);el("b",null,v,s);};
+  const para = (host,html) => {const p=el("p",null,null,host);p.innerHTML=html;return p;};
+
+  $("#lede").textContent = `Referenzanlage: ${fmt(C.pv_mwp,0)} MWp Solar an ${fmt(M.pv_mwac,0)} MW Wechselrichterleistung mit einem Batteriespeicher hinter demselben Netzanschluss, der ausschließlich aus der Anlage lädt. Bewertet zum Day-Ahead-Preis der Gebotszone DE-LU, Datenbasis ${dDE(M.first_day)} bis ${dDE(M.last_day)}.`;
+
+  function controls(){
+    const host=$("#controls");host.replaceChildren();
+    const mk=(label,vals,get,set,f)=>{
+      const g=el("div","ctl",null,host);el("span",null,label,g);
+      const w=el("span",null,null,g);
+      vals.forEach(v=>{const b=el("button","opt",f?f(v):v,w);b.type="button";
+        b.setAttribute("aria-pressed",String(get()===v));
+        b.addEventListener("click",()=>{set(v);all();});});
+    };
+    const p=parseC(ck);
+    const pick=o=>{const c={...p,...o};const want=`${c.r}_${c.d}h_${c.g}`;if(S().variants[want])ck=want;};
+    mk("Profil",SK,()=>site,v=>{site=v;},v=>v==="deutschland"?"Deutschland":"Regelzone "+SITES[v].name);
+    mk("Speichergröße",uniq(q=>q.r),()=>p.r,v=>pick({r:v}),v=>`${v} % · ${fmt(C.pv_mwp*v/100,0)} MW`);
+    mk("Dauer",uniq(q=>q.d),()=>p.d,v=>pick({d:v}),v=>v+" h");
+    mk("Netzanschluss",uniq(q=>q.g),()=>p.g,v=>pick({g:v}),v=>v+" %");
+    const g=el("div","ctl",null,host);el("span",null,"Zeitraum",g);
+    const sm=el("select",null,null,g);sm.setAttribute("aria-label","Monat");
+    const o0=el("option",null,"Gesamtes Jahr",sm);o0.value="0";
+    MONL.forEach((n,i)=>{const o=el("option",null,n,sm);o.value=String(i+1);
+      o.disabled=!P.some(q=>q.year===selYear&&q.month===i+1);});
+    sm.value=String(selMonth);
+    const sy=el("select",null,null,g);sy.setAttribute("aria-label","Jahr");
+    YEARS.forEach(y=>{const o=el("option",null,String(y),sy);o.value=String(y);});
+    sy.value=String(selYear);
+    sm.addEventListener("change",()=>{selMonth=+sm.value;all();});
+    sy.addEventListener("change",()=>{selYear=+sy.value;
+      if(selMonth&&!P.some(q=>q.year===selYear&&q.month===selMonth))selMonth=0;all();});
+  }
+
+  // ----------------------------------------------------------------- Index
+  function renderTop(){
+    const v=V(),s=S(),x=v.periods[pk()],p=per();
+    $("#vdesc").textContent=`${site==="deutschland"?"Deutschland: nationales Solarprofil (Prognose und Hochrechnung aller vier Regelzonen).":s.kurz+": Solarprofil der Regelzone "+s.name+" ("+s.gebiet+")."} Speicher ${fmt(v.mw,1)} MW / ${fmt(v.mwh,1)} MWh hinter einem Netzanschluss von ${fmt(v.grid_mw,1)} MW.`+(pk()<"2025-10"&&!(selMonth===0&&selYear>=2026)?(selYear===2025&&!selMonth?" Bis September 2025 mit Stundenpreisen gerechnet, ab Oktober mit Viertelstundenpreisen.":" In diesem Zeitraum gab es am Day-Ahead-Markt nur Stundenpreise; der Speicher verdient damit etwas weniger als mit Viertelstundenpreisen."):"");
+    $("#hk").textContent="Marktwert mit Speicher je MWh Solarerzeugung · "+plabel();
+    $("#hval").textContent=x?fmt(x.mv_hyb,1):"–";
+    $("#hsub").textContent=x?`Ohne Speicher erzielt dieselbe Anlage ${fmt(x.mv_pv,1)} €/MWh. Der Speicher hebt den Marktwert um ${fmt((x.mv_hyb/x.mv_pv-1)*100,0)} %.`:"Für diesen Zeitraum liegen keine Daten vor.";
+    const hc=$("#hcmp");hc.replaceChildren();
+    const figs=$("#figs");figs.replaceChildren();
+    if(x){
+      const rows=[["Baseload",x.base,"var(--s3)"],["mit Speicher",x.mv_hyb,"var(--s1)"],["Solar allein",x.mv_pv,"var(--s2)"]];
+      const mx=Math.max(...rows.map(r=>r[1]),1);
+      rows.forEach(([n,val,c])=>{const r=el("div","row",null,hc);el("span",null,n,r);
+        const w=el("div",null,null,r);const b=el("div","bar",null,w);b.style.background=c;b.style.width=Math.max(0,val/mx*100)+"%";
+        el("b",null,fmt(val,1),r);});
+      const yr=!selMonth;
+      [["Capture Rate",x.cr_hyb,0,"%","Solar allein "+fmt(x.cr_pv,0)+" %"],
+       ["Mehrerlös des Speichers",x.uplift,1,"T€/MW",yr&&!p.partial?"im Jahr, je MW Speicherleistung":"im Zeitraum · aufs Jahr gerechnet "+fmt(x.uplift_a,0)],
+       ["Erlös je MWp Solar",x.rev_hyb,1,"T€/MWp","ohne Speicher "+fmt(x.rev_pv,1)],
+      ].forEach(([l,val,n,u,foot])=>{const t=el("div","fig",null,figs);
+        const q=el("div","v",fmt(val,n),t);el("small",null,u,q);el("div","k",l,t);el("div","s",foot,t);});
+    }
+
+    // Vom Erlös zum Abnehmerpreis: Solar allein und mit Speicher nebeneinander
+    const tp=$("#tblPersp");tp.replaceChildren();
+    {
+      const b=S().bridge[pk()],isDef=ck===M.default_cfg,bp=b&&isDef?b.pv:null,an=M.addon_names||[];
+      const th=el("tr",null,null,el("thead",null,null,tp));
+      ["","Solar allein","mit Speicher"].forEach(h=>el("th",null,h,th));
+      const tb=el("tbody",null,null,tp);
+      const row=(lab,sub,a,c,cls)=>{const r=el("tr",cls||null,null,tb);const td=el("td","name",lab,r);if(sub)el("div","small",sub,td);[a,c].forEach(z=>el("td",null,z==null?"–":z,r));};
+      const e_pv_del=bp?bp.delivered:null;
+      const revPv=x?x.mv_pv*x.e_pot/1000:null,revHyb=x?x.mv_hyb*x.e_pot/1000:null;
+      row("Erlös am Day-Ahead-Markt","im Zeitraum",revPv!=null?fmt(revPv,0," T€"):null,revHyb!=null?fmt(revHyb,0," T€"):null);
+      row("Erzeugungspotenzial",`${fmt(C.pv_mwp,0)} MWp`,x?fmt(x.e_pot,0," MWh"):null,x?fmt(x.e_pot,0," MWh"):null);
+      row("Geliefert","ohne abgeregelte Stunden; mit Speicher auch ohne Lade- und Entladeverluste",e_pv_del!=null?fmt(e_pv_del,0," MWh")+` (${fmt(e_pv_del/x.e_pot*100,0)} %)`:null,x&&x.e_del?fmt(x.e_del,0," MWh")+` (${fmt(x.e_del/x.e_pot*100,0)} %)`:null);
+      row("je MWh Erzeugungspotenzial","vergleichbar über Profile, Jahre und Konfigurationen",x?fmt(x.mv_pv,1," €/MWh"):null,x?fmt(x.mv_hyb,1," €/MWh"):null,"em");
+      row("je gelieferter MWh","Wert des gelieferten Stroms",bp?fmt(bp.per_delivered,1," €/MWh"):(x?fmt(x.cp_pv,1," €/MWh"):null),b&&isDef?fmt(b.gross_per_delivered,1," €/MWh"):(x&&x.e_del?fmt(x.mv_hyb*x.e_pot/x.e_del,1," €/MWh"):null),"em");
+      if(b&&isDef){
+        const z0=b.addons[0];
+        row("+ "+(z0.name||an[0]||""),"zum reBAP, aus öffentlichen Daten",bp?fmt(bp.addons[0],1," €/MWh"):null,fmt(z0.value,1," €/MWh"));
+        row("+ Vermarktung, Marge und Risiko","nicht öffentlich, vom Vermarkter abhängig","X","X");
+        row("Preis für den Abnehmer","Festpreis je gelieferter MWh, Herleitung in der Settlement-Logik",bp?fmt(bp.per_delivered+bp.addons[0],1," €/MWh")+" + X":null,fmt(b.gross_per_delivered+z0.value,1," €/MWh")+" + X","em");
+      } else row("Preis für den Abnehmer","gerechnet für die Standardkonfiguration",null,null);
+    }
+
+    // Marktwert je Monat
+    const PMy=PM.filter(q=>q.year===selYear),labs=PMy.map(q=>q.key);
+    const ser=[{name:"mit Speicher",color:"var(--s1)",values:PMy.map(q=>(v.periods[q.key]||{}).mv_hyb??null)},
+               {name:"Solar allein",color:"var(--s2)",values:PMy.map(q=>(v.periods[q.key]||{}).mv_pv??null)},
+               {name:"Baseload",color:"var(--s3)",dash:"4 3",values:PMy.map(q=>(v.periods[q.key]||{}).base??null)}];
+    $("#hMon").textContent="Marktwert je Monat, "+selYear;
+    legend($("#lgMon"),ser);
+    lineChart($("#chMon"),{labels:labs,series:ser,unit:"€/MWh",digits:1,height:235,zero:true,markers:true,
+      mark:selMonth?labs.indexOf(pk()):-1,
+      xTicks:l=>l.map((k,i)=>[i,MON[+k.slice(5)-1]]),
+      tipLabel:k=>{const q=PM.find(z=>z.key===k);return q.label+(q.partial?" · Teilmonat, "+q.days+" Tage":"");},
+      aria:"Marktwert je Monat"});
+
+    // rechts: Tage des Monats oder Mehrerlös je Monat
+    if(selMonth){
+      const ix=dayIdx(pk());
+      $("#hRight").textContent="Die Tage im "+MONL[selMonth-1]+" "+selYear;
+      $("#dRight").textContent="Marktwert je Liefertag in €/MWh. An Tagen mit weitem Abstand zwischen Grün und Gelb hat der Speicher am meisten bewirkt.";
+      const ds=[{name:"mit Speicher",color:"var(--s1)",values:ix.map(i=>v.daily.mv_hyb[i])},
+                {name:"Solar allein",color:"var(--s2)",values:ix.map(i=>v.daily.mv_pv[i])},
+                {name:"Baseload",color:"var(--s3)",dash:"4 3",values:ix.map(i=>B.baseload[i])}];
+      legend($("#lgRight"),ds);
+      lineChart($("#chRight"),{labels:ix.map(i=>DATES[i]),series:ds,unit:"€/MWh",digits:1,height:235,zero:true,
+        xTicks:(l,w)=>{const st=Math.max(1,Math.ceil(l.length/Math.max(2,Math.floor(w/40))));return l.map((k,i)=>[i,k.slice(8)+"."]).filter((_,i)=>i%st===0);},
+        tipLabel:dDE,aria:"Marktwert je Tag"});
+    } else {
+      const ms=PM.filter(q=>q.year===selYear);
+      const perMW=upUnit==="mw",P_=k=>v.periods[k]||{};
+      const upMWh=k=>{const q=P_(k);return q.mv_hyb!=null&&q.mv_pv!=null?q.mv_hyb-q.mv_pv:null;};
+      $("#hRight").textContent="Mehrerlös des Speichers je Monat, "+selYear;
+      $("#dRight").textContent="Erlös der Kombination minus Erlös der Anlage allein. "+(perMW
+        ?"Je MW Speicherleistung, in Tausend Euro: vergleichbar mit Standalone-Speichern."
+        :"Je MWh Erzeugungspotenzial, in €/MWh: so viel hebt der Speicher den Marktwert jeder möglichen Solar-MWh.");
+      {const lg=$("#lgRight");lg.replaceChildren();const w=el("span","ctl",null,lg);
+       [["mw","je MW Speicher"],["mwh","je MWh Erzeugungspotenzial"]].forEach(([k,t])=>{const bt=el("button","opt",t,w);bt.type="button";
+         bt.setAttribute("aria-pressed",String(upUnit===k));bt.addEventListener("click",()=>{upUnit=k;all();});});}
+      $("#noteRight").hidden=true;
+      barChart($("#chRight"),{labels:ms.map(q=>q.key),values:ms.map(q=>perMW?(P_(q.key).uplift??null):upMWh(q.key)),
+        tipExtra:k=>perMW?(upMWh(k)!=null?fmt(upMWh(k),1," €/MWh")+" je MWh Potenzial":null)
+                         :(P_(k).uplift!=null?fmt(P_(k).uplift,1," T€/MW")+" je MW Speicher":null),
+        unit:perMW?"T€/MW":"€/MWh",digits:1,tickDigits:0,height:235,colorAt:()=>"var(--bar)",
+        xTicks:l=>l.map((k,i)=>[i,MON[+k.slice(5)-1]]),
+        tipLabel:k=>{const q=PM.find(z=>z.key===k);return q.label+(q.partial?" · Teilmonat":"");},aria:"Mehrerlös je Monat"});
+    }
+
+    // Deutschland und Regelzonen: Hauptprofil, die Zonen als Bandbreite
+    const ZK=SK.filter(k=>k!=="deutschland");
+    const cols=[["mv_pv",1,""],["mv_hyb",1,""],["cr_pv",0,"%"],["cr_hyb",0,"%"],["uplift",1,""]];
+    const zq=ZK.map(k=>(SITES[k].variants[ck]||{periods:{}}).periods[pk()]).filter(Boolean);
+    const span=(f)=>{const xs=zq.map(f).filter(x=>x!=null&&isFinite(x));return xs.length?[Math.min(...xs),Math.max(...xs)]:null;};
+    const sp=k=>span(q=>q[k]);
+    const upS=sp("uplift"),pvS=sp("mv_pv"),dvS=(()=>{const xs=ZK.map(k=>SITES[k].dev[pk()]).filter(Boolean).map(d=>d.mae_day);return xs.length?[Math.min(...xs),Math.max(...xs)]:null;})();
+    $("#dSites").textContent=`Gleiche Anlage, gleicher Speicher (${fmt(v.ratio,0)} %, ${fmt(v.duration,0)} h, Netzanschluss ${fmt(v.grid,0)} %), gleicher Preis; nur das Solarprofil wechselt. Hauptansicht ist das nationale Profil; die Regelzonen zeigen, wie weit die Werte mit dem Profil schwanken. Eine Regelzone ist ein Flottenmittel über ein großes Gebiet und kein einzelner Standort. ${plabel()}.`;
+    const t=$("#tblSites");t.replaceChildren();
+    const tr=el("tr",null,null,el("thead",null,null,t));
+    ["Profil","Solar allein","mit Speicher","Capture Rate allein","mit Speicher","Mehrerlös T€/MW","Prognosefehler je Tag"].forEach(h=>el("th",null,h,tr));
+    const tb=el("tbody",null,null,t);
+    SK.forEach(k=>{const q=(SITES[k].variants[ck]||{periods:{}}).periods[pk()],dv=SITES[k].dev[pk()];
+      const r=el("tr","pick"+(k===site?" sel":""),null,tb);
+      const c=el("td","name",k==="deutschland"?"Deutschland":SITES[k].name,r);el("div","small",k==="deutschland"?"nationale Flotte":"Regelzone, "+SITES[k].kurz,c);
+      if(k==="deutschland")c.style.fontWeight="600";
+      [q?fmt(q.mv_pv,1):"–",q?fmt(q.mv_hyb,1):"–",q?fmt(q.cr_pv,0,"%"):"–",q?fmt(q.cr_hyb,0,"%"):"–",q?fmt(q.uplift,1):"–",dv?fmt(dv.mae_day,1,"%"):"–"].forEach(z=>el("td",null,z,r));
+      r.addEventListener("click",()=>{site=k;all();});});
+    if(zq.length>1){const r=el("tr",null,null,tb);const c=el("td","name","Spanne der Regelzonen",r);el("div","small","höchster minus niedrigster Wert",c);
+      cols.forEach(([k,d,u])=>{const x=sp(k);el("td",null,x?fmt(x[1]-x[0],d,u?" Pp.":""):"–",r);});
+      el("td",null,dvS?fmt(dvS[1]-dvS[0],1," Pp."):"–",r);}
+    if(upS&&pvS){const rd=$("#dSitesRead");if(rd){rd.replaceChildren();
+      para(rd,`<b>Was die Regelzonen zeigen.</b> Der Mehrerlös des Speichers liegt in allen vier Zonen zwischen ${fmt(upS[0],1)} und ${fmt(upS[1],1)} T€/MW, ${fmt((upS[1]/upS[0]-1)*100,1)} % auseinander: Deutschland ist eine Preiszone, der Speicher verdient überall fast dasselbe. Der Marktwert von Solar allein streut mit ${fmt(pvS[0],1)} bis ${fmt(pvS[1],1)} €/MWh etwas stärker, weil sich die Profile in der Form unterscheiden.${dvS?` Am stärksten unterscheidet sich der Prognosefehler (${fmt(dvS[0],1)} bis ${fmt(dvS[1],1)} % je Tag); die Ausgleichsenergie streut entsprechend, ohne dass eine Zone über die Jahre durchgehend vorn läge. Die Zonen zeigen damit eine Bandbreite des Prognoserisikos, keinen Standortvorteil.`:""}${(()=>{const dn=SITES.deutschland&&SITES.deutschland.dev[pk()];return dn&&dvS&&dn.mae_day<dvS[0]?` Das nationale Profil hat mit ${fmt(dn.mae_day,1)} % den kleinsten Prognosefehler, weil sich die Fehler der Zonen teilweise ausgleichen. Für die Ausgleichsenergie ist es damit die günstigste Annahme; ein einzelner Park liegt eher darüber.`:"";})()}`);}}
+
+    $("#dYears").textContent=`${s.kurz}, Speicher ${fmt(v.ratio,0)} %, ${fmt(v.duration,0)} h, Netzanschluss ${fmt(v.grid,0)} %. Alle Werte in €/MWh, Mehrerlös in Tausend Euro je MW Speicherleistung. Bis September 2025 mit Stundenpreisen gerechnet, danach mit Viertelstundenpreisen.`;
+    const ty=$("#tblYears");ty.replaceChildren();
+    const trh=el("tr",null,null,el("thead",null,null,ty));
+    ["Jahr","Baseload","Solar allein","mit Speicher","Capture Rate allein","mit Speicher","Mehrerlös T€/MW","Prognosefehler je Tag"].forEach(h=>el("th",null,h,trh));
+    const tby=el("tbody",null,null,ty);
+    P.filter(q=>q.month==null).slice().reverse().forEach(q=>{const x2=v.periods[q.key],dv=s.dev[q.key];if(!x2)return;
+      const r=el("tr","pick"+(q.year===selYear?" sel":""),null,tby);
+      const c=el("td",null,String(q.year),r);if(q.partial)el("div","small","bis "+dDE(lastDayOf(q.key)),c);
+      [fmt(x2.base,1),fmt(x2.mv_pv,1),fmt(x2.mv_hyb,1),fmt(x2.cr_pv,0,"%"),fmt(x2.cr_hyb,0,"%"),fmt(x2.uplift,1),dv?fmt(dv.mae_day,1,"%"):"–"].forEach(z=>el("td",null,z,r));
+      r.addEventListener("click",()=>{selYear=q.year;selMonth=0;all();});});
+
+    const g0=s.meta;
+    $("#howIndex").innerHTML=`<b>Daten.</b> Day-Ahead-Preise der Gebotszone DE-LU, gemessene Solarerzeugung und Day-Ahead-Prognose je Regelzone kommen von SMARD (Bundesnetzagentur), viertelstündlich. Die installierte Solarleistung ebenfalls von SMARD, als Jahreswert je Regelzone und für Deutschland, auf Monate interpoliert. reBAP und amtliche Marktwerte kommen von netztransparenz.de. Bis September 2025 gab es am Day-Ahead-Markt Stunden-, seitdem Viertelstundenpreise.<br><br>`
+      +`<b>Profile.</b> Hauptansicht ist das nationale Solarprofil, daneben stehen die vier Regelzonen. Für jedes Profil wird die Prognose durch die installierte Leistung geteilt; das ergibt die Auslastung je Viertelstunde. Die gemessenen Flottendaten sind flacher als die tatsächliche Einspeisung, weil mittags Eigenverbrauch und Abregelung fehlen. Eine Formkorrektur gleicht das aus; sie ist je Kalenderjahr so gewählt, dass der nachgerechnete Marktwert Solar den amtlichen Wert der Übertragungsnetzbetreiber trifft. Das Profil bleibt damit ein Flottenprofil, keine einzelne Anlage. Dann wird auf ${fmt(C.pv_mwp,0)} MWp und ${fmt(g0.specific_yield_kwh_per_kwp,0)} kWh/kWp skaliert, für alle Profile gleich, damit Wetterjahr, Zubau und Eigenverbrauch den Ertrag nicht verzerren; das laufende Jahr über die letzten 365 Tage, damit jede Jahreszeit einmal enthalten ist. Die Profile unterscheiden sich also in der Form und im Prognosefehler, nicht im Jahresertrag.<br><br>`
+      +`<b>Speicher.</b> Mit Speicher legt eine lineare Optimierung für jeden Liefertag fest, wann geladen und entladen wird: perfekte Voraussicht auf die Day-Ahead-Preise, ${fmt(C.lookahead_hours,0)} Stunden Vorausschau in den Folgetag, Laden nur aus der Anlage, nie aus dem Netz, mit Lade- und Entladeverlusten, höchstens ${fmt(C.max_cycles_per_day,0)} Zyklen am Tag und der Grenze des Netzanschlusses. Ohne Speicher speist die Anlage ein, sobald der Preis nicht negativ ist. Der <b>Mehrerlös</b> ist Erlös mit Speicher minus Erlös ohne, geteilt durch die Speicherleistung.<br><br>`
+      +`<b>Bezugsgröße.</b> Mengenbasis ist die am Vortag nominierte Menge, also die Day-Ahead-Prognose. Der <b>Marktwert</b> in Perspektive 1 teilt den Erlös durch die Solarerzeugung vor Abregelung und Speicherverlusten, mit und ohne Speicher gleich und so wie beim amtlichen Marktwert Solar; deshalb lässt er sich gegen netztransparenz.de prüfen. Perspektive 2 teilt denselben Erlös durch die tatsächlich gelieferte Menge; sie liegt höher, weil abgeregelte Mengen und Speicherverluste im Nenner fehlen. Die <b>Capture Rate</b> ist der Marktwert aus Perspektive 1 geteilt durch den Baseload desselben Zeitraums. Monats- und Jahreswerte sind Quotienten der Summen, keine Mittel von Tageswerten: Ein sonniger Tag zählt mit seiner ganzen Menge.`;
+  }
+
+  // ----------------------------------------------------------------- Settlement
+  function renderBridge(){
+    const b=S().bridge[pk()],d0=parseC(M.default_cfg);
+    $("#brNote").textContent=`${S().kurz}, ${plabel()}. Die Brücke zeigt immer die Standardkonfiguration: Speicher ${d0.r} % der Modulleistung (${fmt(C.pv_mwp*d0.r/100,0)} MW), ${d0.d} h, Netzanschluss ${d0.g} %.`;
+    ["#chWF","#wfleg","#tblWF","#lgEb","#ebar","#efacts","#eread","#sfacts"].forEach(q=>$(q).replaceChildren());
+    $("#wfnote").textContent="";
+    if(!b||!b.steps)return;
+    waterfall($("#chWF"),{steps:b.steps,height:250,aria:"Wertbrücke"});
+    const leg=$("#wfleg");
+    b.steps.forEach(x=>{const li=el("li",null,null,leg);el("b",null,x.short+" "+(x.kind==="pos"&&x.value>0?"+":"")+fmt(x.value,1)+": ",li);
+      li.appendChild(document.createTextNode(x.name.replace(/^[^:]*: /,"")));});
+    const tb=el("tbody",null,null,$("#tblWF"));
+    const row=(k,v,cls)=>{const r=el("tr",cls,null,tb);el("td","w",k,r);el("td",null,fmt(v,2),r);};
+    // Brücke von Perspektive 1: gleicher Erlös, kleinerer Nenner (geliefert = Potenzial - abgeregelt - Verluste)
+    const E0=b.energy,gross1=b.steps[b.steps.length-1].value,Rv=gross1*E0.potential,afterCurt=Rv/(E0.potential-E0.curtailed);
+    row("Bruttowert je MWh Erzeugungspotenzial (Perspektive 1)",gross1,"start");
+    [["abgeregelte Menge fällt aus dem Nenner",afterCurt-gross1],["Speicherverluste fallen aus dem Nenner",b.gross_per_delivered-afterCurt]]
+      .forEach(([n,v])=>{const r=el("tr","sub",null,tb);el("td","w",n,r);el("td",null,sgn(v,2),r);});
+    row("Marktwert des gelieferten Stroms",b.gross_per_delivered,"start");
+    {const x=b.addons[0];const r=el("tr","sub",null,tb);el("td","w",x.name,r);el("td",null,sgn(x.value,2),r);}
+    {const r=el("tr","sub",null,tb);el("td","w","Vermarktung, Marge und Risiko (nicht öffentlich)",r);el("td",null,"+ X",r);}
+    {const r=el("tr","total",null,tb);el("td","w","Festpreis für den Abnehmer",r);el("td",null,fmt(b.gross_per_delivered+b.addons[0].value,2)+" + X",r);}
+    const im=b.imbalance,wn=$("#wfnote");
+    wn.textContent=(im.mode==="rebap"
+        ?`Ausgleichsenergie gemessen: Der Fahrplan wird mit der tatsächlichen Erzeugung umgesetzt, Netzfahrplan zuerst, der Speicher puffert; jede verbleibende Abweichung wird zum reBAP der Übertragungsnetzbetreiber abgerechnet (Werte bis ${dDE(im.last)}, ${fmt(im.coverage_pct,0)} % der Abweichungsmenge abgedeckt). Solar allein hätte mit derselben Regel ${fmt(im.pv_cost,2)} € je nominierter MWh gekostet. Die frühere Pauschale von ${fmt(C.imbalance_spread_eur_mwh,0)} €/MWh hätte ${fmt(im.assumed,2)} € ergeben. `
+        :`Für diesen Zeitraum liegt der qualitätsgesicherte reBAP noch nicht vollständig vor (er erscheint mit rund zehn Tagen Verzug); angesetzt ist eine Pauschale von ${fmt(C.imbalance_spread_eur_mwh,0)} €/MWh je abweichender MWh. `)
+      +`Vermarktungsentgelt, Marge und Risikoaufschlag stehen als X: Sie hängen am Vermarkter und am Vertrag und lassen sich aus öffentlichen Daten nicht ableiten. Die Seite rechnet bis zu dem Preispunkt, der sich öffentlich nachvollziehen lässt. Die Abweichung lag bei ${fmt(b.deviation_pct_of_delivered,1)} % der gelieferten Menge. `
+      +`Verkauft der Anlagenbetreiber an einen Händler, wirken dieselben Posten in die andere Richtung: Sie mindern den Preis, den er erhält. Der Marktwert je gelieferter MWh liegt über dem Marktwert der Wertbrücke, weil er durch die kleinere, tatsächlich gelieferte Menge teilt.`;
+    const E=b.energy,A=E.potential;
+    const parts=[["geliefert",E.delivered,"var(--bar)"],["abgeregelt",E.curtailed,"var(--bar2)"],["Speicherverluste",E.losses,"var(--s3)"]];
+    legend($("#lgEb"),parts.map(([n,,c])=>({name:n,color:c,box:true})));
+    const bar=el("div","ebar",null,$("#ebar"));
+    parts.forEach(([n,v,c])=>{const d2=el("div",null,v/A>0.09?Math.round(v/A*100)+" %":"",bar);
+      d2.style.background=c;d2.style.width=Math.max(0,v/A*100)+"%";d2.title=n;});
+    const f=$("#efacts");
+    fact(f,"Erzeugungspotenzial:",fmt(A,0,"MWh"));
+    parts.forEach(([n,v])=>fact(f,n+":",fmt(v,0,"MWh")));
+    fact(f,"Speicherdurchsatz:",fmt(E.discharged,0,"MWh"));
+    if(E.curtailed_neg!=null&&E.curtailed>0){
+      const pc=x=>fmt(x/A*100,1,"%"),saved=E.pv_curtailed-E.curtailed;
+      $("#eread").innerHTML=`<b>Warum abgeregelt wird.</b> Abgeregelt wurden ${fmt(E.curtailed,0,"MWh")}, ${pc(E.curtailed)} des Potenzials. `
+        +`${fmt(E.curtailed_neg,0,"MWh")} davon (${fmt(E.curtailed_neg/E.curtailed*100,0,"%")}) fielen in Viertelstunden mit negativem Preis, im Zeitraum ${fmt(E.neg_hours,0)} Stunden: Die Anlage speist dann nicht ein, und der Speicher ist nach wenigen Stunden voll. `
+        +(E.neg_hours_charged!=null?`In ${fmt(E.neg_hours_charged,0)} dieser ${fmt(E.neg_hours,0)} Stunden hat der Speicher Solarstrom aufgenommen und ihn in Stunden mit positivem Preis verschoben. `:"")
+        +`Der Rest, ${fmt(E.curtailed_other,0,"MWh")}, entstand bei Preisen ab null, wenn Netzanschluss (${fmt(E.grid_mw,0)} MW) und Speicher ausgelastet waren. `
+        +`Ohne Speicher wären ${fmt(E.pv_curtailed,0,"MWh")} abgeregelt worden (${pc(E.pv_curtailed)}), ${fmt(E.pv_curtailed_neg,0,"MWh")} davon bei negativen Preisen; der Speicher hat ${fmt(saved,0,"MWh")} davor bewahrt. `
+        +`Abgeregelt wird im Modell bei jedem Preis unter null. Ein realer Park speist je nach Vertrag und Marktprämie bei leicht negativen Preisen teils weiter ein; die Abregelung hier ist deshalb eher eine Obergrenze.`;
+    }
+    const s2=$("#sfacts");
+    const sh=b.shift;
+    fact(s2,"Entladen je Tag:",sh.fill_pct!=null?fmt(sh.fill_pct,0,"% der Kapazität"):"–");
+    fact(s2,"Top-Bottom-Spread der gefahrenen Menge:",sh.spread_actual!=null?fmt(sh.spread_actual,1,"€/MWh"):"–");
+    fact(s2,"erzielt:",fmt(sh.captured_per_mwh,1,"€/MWh"));
+    if(sh.utilisation_actual_pct!=null)fact(s2,"davon geholt:",fmt(sh.utilisation_actual_pct,0,"%"));
+    fact(s2,`zum Vergleich, teuerste ${fmt(sh.hours,0)} h gegen Solarpreis:`,fmt(sh.spread_mean,1,"€/MWh"));
+  }
+
+  // ----------------------------------------------------------------- Nominiert / produziert
+  // Einordnung aus den eigenen Daten: Median der absoluten Tagesabweichung nach Jahreszeit, über alle Jahre
+  function seasonRef(s){
+    const sm=[],wi=[];
+    DATES.forEach((d,i)=>{const v=s.dev_vol_pct[i];if(v==null)return;const m=+d.slice(5,7);
+      if(m>=4&&m<=9)sm.push(Math.abs(v));else if(m>=11||m<=2)wi.push(Math.abs(v));});
+    const med=a=>{if(a.length<30)return null;a.sort((x,y)=>x-y);return a[a.length>>1];};
+    const a=med(sm),b=med(wi);
+    return a==null||b==null?"":`Zum Einordnen, über alle Jahre im Datensatz: Von April bis September lag die Tagesabweichung im Median bei ${fmt(a,1)} %, von November bis Februar bei ${fmt(b,1)} %. Im Winter sind die Tagesmengen klein, schon wenig Nebel verschiebt sie stark.`;
+  }
+
+  function renderDev(){
+    const s=S(),dv=s.dev[pk()],ix=dayIdx(pk()),pap=s.pap,vd=s.variants[M.default_cfg];
+    const figs=$("#devfigs");figs.replaceChildren();
+    const rd=$("#devread");rd.replaceChildren();
+    const labels=ix.map(i=>DATES[i]),neg=ix.map(i=>B.neg_qh[i]),flags=neg.map(v=>v>0),dev=ix.map(i=>s.dev_vol_pct[i]);
+    const lg=[{name:"mehr produziert als nominiert",color:"var(--pos)",box:true},{name:"weniger produziert",color:"var(--neg)",box:true},{name:"Tag mit negativen Preisen",color:"var(--s3)",box:true}];
+    legend($("#lgC"),lg);
+    legend($("#lgD"),[{name:"produzierte Menge mehr wert",color:"var(--pos)",box:true},{name:"nominierte Menge mehr wert",color:"var(--neg)",box:true},lg[2]]);
+    const flagText=i=>"Negative Preise in "+fmt(neg[i],0)+" Viertelstunden";
+    barChart($("#chC"),{labels,values:dev,flags,unit:"%",digits:1,signed:true,height:195,xTicks:dateTicks,tipLabel:dDE,flagText,aria:"Mengenabweichung"});
+    const valDev=(pap&&vd)?ix.map(i=>{const a=pap.daily.mv_pv[i],b=vd.daily.mv_pv[i];return (a==null||b==null)?null:+(a-b).toFixed(2);}):[];
+    barChart($("#chD"),{labels,values:valDev,flags,unit:"€/MWh",digits:2,tickDigits:1,signed:true,height:195,xTicks:dateTicks,tipLabel:dDE,flagText,aria:"Wertabweichung"});
+    if(!dv)return;
+    const pa=pap&&pap.periods[pk()],pn=vd&&vd.periods[pk()];
+    const dval=(pa&&pn)?pa.mv_pv-pn.mv_pv:null;
+    const br=s.bridge[pk()],im=br?br.imbalance:null,imb=im?im.cost:null;
+    [["Mittlere absolute Tagesabweichung",dv.mae_day,1,"%",dv.days+" Tage"],
+     ["Abweichung der Summe",dv.bias,1,"%",dv.over+" Tage darüber, "+dv.under+" darunter",true],
+     ["Viertelstundenfehler",dv.mae_qh,1,"%","der nominierten Menge"],
+     ["Wert produziert minus nominiert",dval,2,"€/MWh","Solar allein",true],
+     ["Ausgleichsenergie Hybrid",imb,2,"€/MWh",im&&im.mode==="rebap"?"je nominierter MWh, zum reBAP":"je nominierter MWh, Pauschale"],
+     ["Ausgleichsenergie Solar allein",im&&im.mode==="rebap"?im.pv_cost:null,2,"€/MWh","je nominierter MWh, zum reBAP"],
+    ].forEach(([l,val,n,u,foot,signed])=>{const t=el("div","fig",null,figs);
+      const q=el("div","v",signed?sgn(val,n):fmt(val,n),t);el("small",null,u,q);el("div","k",l,t);el("div","s",foot,t);});
+    para(rd,`<b>Was die ${fmt(dv.mae_day,1)} % sagen.</b> An einem durchschnittlichen Tag lag die tatsächliche Erzeugung um ${fmt(dv.mae_day,1)} % neben der Menge, die am Vortag angemeldet wurde, mal darüber, mal darunter. Bei pay-as-nominated ist das die Menge, die der Verkäufer an einem normalen Tag beschaffen oder loswerden muss. ${seasonRef(s)}`);
+    para(rd,`<b>Warum die Summe täuscht.</b> Über den ganzen Zeitraum wich die produzierte Menge nur um ${sgn(dv.bias,1,"%")} von der nominierten ab. Die Fehler heben sich über die Tage fast auf, die Prognose ist also nicht systematisch schief. Dem Verkäufer hilft das nicht, denn abgerechnet wird jede Viertelstunde für sich: Dort summiert sich der Fehler auf ${fmt(dv.mae_qh,1)} % der Menge. Beim Hybrid sind die beiden Richtungen nicht gleich teuer: Mehrmengen nimmt der Speicher auf, sie gehen zusätzlich ins Netz oder werden bei negativen Preisen abgeregelt. Teuer ist die Fehlmenge, die beschafft werden muss. In der Praxis schließt ein Vermarkter diese Lücke vorher am Intraday-Markt; die reBAP-Rechnung unten ist der Fall ohne Nachhandel und zeigt eher die ungünstige Seite.`
+      );
+    if(im&&im.mode==="rebap"){
+      para(rd,`<b>Was die Abweichung gekostet hat.</b> Jede Viertelstunde, in der geliefert und angemeldet auseinanderliegen, rechnet der Netzbetreiber zum reBAP ab. Ohne Nachhandel hätte das den Verkäufer im gewählten Zeitraum ${fmt(im.cost,2)} € je angemeldeter MWh gekostet; Solar allein mit derselben Regel ${fmt(im.pv_cost,2)} €. ${im.cost<0?"Ein negativer Wert heißt: Die Abweichungen fielen überwiegend auf die Seite, auf der der reBAP günstig war.":""} Das Risiko steckt in den einzelnen Viertelstunden: Der reBAP lag im Mittel ${fmt(im.spread_abs_mean,0)} €/MWh vom Day-Ahead-Preis entfernt und erreichte im Datenzeitraum Werte von mehreren tausend Euro. Ein Vermarkter bepreist deshalb nicht den Mittelwert, sondern die Ausreißer.`);
+      if(im.short_rebap!=null&&im.pv_short_rebap!=null){
+        const sh=im.short_rebap-im.short_da,sp=im.pv_short_rebap-im.pv_short_da,dear=im.cost>im.pv_cost;
+        para(rd,`<b>Der Speicher verschiebt den Prognosefehler in den Abend.</b> Der Abendfahrplan steht am Vortag fest. Fehlt mittags Solarstrom, lädt der Speicher weniger, und die Fehlmenge erscheint abends. Dort kostete jede fehlende MWh im Mittel ${fmt(im.short_rebap,0)} €/MWh reBAP, bei Solar allein mittags ${fmt(im.pv_short_rebap,0)} €/MWh. Dafür fehlt weniger, ${fmt(im.short_mwh,0)} statt ${fmt(im.pv_short_mwh,0)} MWh, weil Überschüsse den Speicher füllen und abends nur der Teil nach Lade- und Entladeverlusten fehlt. ${dear?"Im gewählten Zeitraum überwiegt der teurere Abend: Der Hybrid zahlt mehr Ausgleichsenergie als Solar allein.":"Im gewählten Zeitraum überwiegt die kleinere Menge: Der Hybrid zahlt nicht mehr Ausgleichsenergie als Solar allein."} Entscheidend ist, wie weit der reBAP in den Fehlmengen-Viertelstunden über dem Day-Ahead-Preis lag: abends ${sgn(sh,0)} €/MWh, mittags bei Solar allein ${sgn(sp,0)} €/MWh. Mittags ist der Aufschlag typisch, weil ein Solarfehler alle Anlagen zugleich trifft und das System knapp macht. Abends hängt er an der Lage des Systems zu dieser Stunde${sh>sp?"; im gewählten Zeitraum war das System abends häufig knapp":""}.`);
+      }
+    }
+    else if(im)para(rd,`<b>Was die Abweichung kostet.</b> Für diesen Zeitraum liegt der reBAP noch nicht vollständig vor. Mit der Pauschale von ${fmt(C.imbalance_spread_eur_mwh,0)} €/MWh je abweichender MWh ergeben sich ${fmt(im.cost,2)} € je gelieferter MWh.`);
+    if(dval!=null)para(rd,`<b>Was die Wertabweichung zeigt.</b> Die produzierte Menge war je MWh ${fmt(Math.abs(dval),2)} € ${dval>=0?"mehr":"weniger"} wert als die nominierte. ${dval<0?"Das ist das übliche Bild: Scheint mehr Sonne als erwartet, scheint sie auf alle Anlagen, und der Preis gibt in genau diesen Stunden nach.":"Im gewählten Zeitraum fiel die zusätzliche Erzeugung eher in teurere Stunden; üblich ist das Gegenteil."} Wer nach Produktion abgerechnet wird, trägt dieses Risiko mit.`);
+    para(rd,`<b>Was die Zahl nicht zeigt: Flotte statt Park.</b> Gemessen wird die Prognose für eine ganze Regelzone, weil nur sie öffentlich vorliegt. Für einen einzelnen Park wäre dreierlei anders. Erstens ist sein Fehler größer, lokale Wolken mitteln sich nicht aus; die Mengen sind hier eine Untergrenze. Zweitens hängt sein Fehler weniger mit der Systembilanz zusammen: Der Fehler der Flotte ist der Solarfehler des Systems, er trifft zuverlässig die Viertelstunden, in denen das System knapp und der reBAP hoch ist. Ein lokaler Fehler trifft sie nur zum Teil. Der Mittagsaufschlag, den Solar allein hier zahlt, fällt für einen Park kleiner aus. Drittens wird der Hybrid dadurch im Vergleich eher teurer, als er hier erscheint: Seine Fehlmenge landet abends, wo der reBAP ohnehin teuer ist, unabhängig davon, woher sie kommt. Der Vergleich mit dem amtlichen Marktwert Solar beruht ebenfalls auf der Flotte; Index und amtlicher Wert sind darum vergleichbar, ein einzelner Park ist es nur mit diesen Einschränkungen.`);
+  }
+
+  // ----------------------------------------------------------------- Liefertag
+  const selDay=$("#day");
+  function fillDays(){
+    const days=Object.keys(S().detail),keep=selDay.value;
+    selDay.replaceChildren();
+    days.forEach(k=>{const o=el("option",null,dDE(k),selDay);o.value=k;});
+    selDay.value=days.includes(keep)?keep:(days[days.length-1]||"");
+  }
+  function renderDay(){
+    const det=S().detail,days=Object.keys(det),k=selDay.value,q=det[k];
+    const host=$("#dayfacts"),rd=$("#dayread");host.replaceChildren();rd.replaceChildren();
+    if(!q)return;
+    const i=DATES.indexOf(k),dv=S().variants[M.default_cfg];
+    $("#prev").disabled=days.indexOf(k)===0;$("#next").disabled=days.indexOf(k)===days.length-1;
+    const E=[{name:"Einspeisung mit Speicher",color:"var(--s1)",values:q.exp},{name:"Solar nominiert",color:"var(--s2)",values:q.pv_fc},
+             {name:"Solar produziert",color:"var(--s3)",dash:"4 3",values:q.pv_act}];
+    legend($("#lgE"),E);
+    const tl=l=>dDE(k)+", "+l+" Uhr";
+    lineChart($("#chE"),{labels:q.t,series:E,unit:"MW",digits:2,height:220,zero:true,step:true,xTicks:timeTicks,tipLabel:tl,aria:"Leistung"});
+    lineChart($("#chF"),{labels:q.t,series:[{name:"Day-Ahead-Preis",color:"var(--s3)",values:q.price}],unit:"€/MWh",digits:2,height:175,zero:true,step:true,xTicks:timeTicks,tipLabel:tl,aria:"Preis"});
+    lineChart($("#chG"),{labels:q.t,series:[{name:"Füllstand",color:"var(--s1)",values:q.soc}],unit:"MWh",digits:1,height:175,zero:true,xTicks:timeTicks,tipLabel:tl,aria:"Füllstand"});
+    const mh=dv.daily.mv_hyb[i],mp=dv.daily.mv_pv[i],base=B.baseload[i],up=dv.daily.uplift_mw[i],cyc=dv.daily.cycles[i],ng=B.neg_qh[i],dvol=S().dev_vol_pct[i];
+    fact(host,"Profil:",S().kurz);
+    fact(host,"Baseload:",fmt(base,1,"€/MWh"));
+    fact(host,"Marktwert mit Speicher:",fmt(mh,1,"€/MWh"));
+    fact(host,"ohne:",fmt(mp,1,"€/MWh"));
+    fact(host,"Mehrerlös:",fmt(up,0,"€ je MW"));
+    fact(host,"Zyklen an diesem Tag:",fmt(cyc,2));
+    const lat=(dv.daily.later_pct||[])[i];
+    if(lat)fact(host,"davon an Folgetagen verkauft:",fmt(lat,0,"%"));
+    if(dv.daily.provisional[i])fact(host,"Status:","vorläufig, Preise des Folgetags fehlen noch");
+    // Einordnung
+    const pr=q.price.filter(x=>x!=null),pmax=Math.max(...pr),pmin=Math.min(...pr);
+    const e=a=>a.reduce((p,c)=>p+(c||0),0)/4,efc=e(q.pv_fc);
+    const idx=days.map(d=>DATES.indexOf(d)).filter(j=>dv.daily.uplift_mw[j]!=null);
+    const rank=idx.filter(j=>dv.daily.uplift_mw[j]>up).length+1;
+    const hmax=q.t[q.price.indexOf(pmax)],hmin=q.t[q.price.indexOf(pmin)];
+    let kind;
+    if(ng>0)kind=`Ein Tag mit negativen Preisen: in ${fmt(ng,0)} Viertelstunden lag der Preis unter null. Die Anlage allein hätte in dieser Zeit nichts eingespeist; mit Speicher wird ein Teil dieser Erzeugung geladen und am Abend verkauft.`;
+    else if(efc<dv.mwh*1.5)kind=`Ein schwacher Solartag: nominiert waren ${fmt(efc,0)} MWh, ${efc<dv.mwh?"weniger als":"kaum mehr als"} der Speicher fasst (${fmt(dv.mwh,0)} MWh). Fast die gesamte Erzeugung lässt sich in die teuersten Stunden verschieben. Der Marktwert je MWh steigt deshalb stark, der Mehrerlös in Euro bleibt klein, weil die Menge klein ist.`;
+    else if(pmax-pmin>150)kind=`Ein Tag mit weitem Preisband: zwischen ${fmt(pmin,0)} €/MWh um ${hmin} Uhr und ${fmt(pmax,0)} €/MWh um ${hmax} Uhr liegen ${fmt(pmax-pmin,0)} €. Das ist die Lage, für die der Speicher gebaut ist.`;
+    else kind=`Ein Tag mit flachem Preisverlauf: Zwischen dem billigsten und dem teuersten Zeitpunkt liegen ${fmt(pmax-pmin,0)} €/MWh. Der Speicher verschiebt, aber der Abstand ist klein.`;
+    para(rd,`<b>${dDE(k)}.</b> ${kind}`);
+    if(mh!=null&&mp!=null)para(rd,`Der Marktwert steigt durch den Speicher von ${fmt(mp,1)} auf ${fmt(mh,1)} €/MWh, die Capture Rate von ${fmt(mp/base*100,0)} auf ${fmt(mh/base*100,0)} %. Der Speicher brachte ${fmt(up,0)} € je MW Speicherleistung. Unter den letzten ${idx.length} Tagen ist das Rang ${rank}.`
+      +(lat?` Der Speicher hat an diesem Tag geladen und ${lat>=99?"alles":"einen Teil"} erst an einem Folgetag verkauft (${fmt(lat,0)} % des Tageserlöses). Dieser Erlös zählt für den Tag, an dem die Solarenergie erzeugt wurde; die Zyklen zählen dagegen am Tag der Entladung.`:""));
+    if(dv.daily.provisional[i])para(rd,`<b>Vorläufig.</b> Der Fahrplan eines Tages wird mit Blick auf die Preise bis ${C.lookahead_hours||24} Stunden in den Folgetag gerechnet, damit der Speicher abends nicht leer verkauft, was am nächsten Morgen mehr wert wäre. Für diesen Tag liegen diese Preise noch nicht vollständig vor. Sobald sie veröffentlicht sind, wird der Tag neu gerechnet; die Werte können sich dann noch leicht ändern.`);
+    if(dvol!=null)para(rd,`Produziert wurden ${sgn(dvol,0,"%")} gegenüber der Anmeldung. ${Math.abs(dvol)<5?"Die Prognose hat an diesem Tag getragen.":dvol>0?"Der Überschuss muss kurzfristig verkauft werden, meist zu einem Preis unter dem des Vortags.":"Die Fehlmenge muss beschafft werden; bei pay-as-nominated ist das die Sache des Verkäufers."}`);
+  }
+  selDay.addEventListener("change",renderDay);
+  const stepDay=n=>{const days=Object.keys(S().detail);selDay.value=days[Math.max(0,Math.min(days.length-1,days.indexOf(selDay.value)+n))];renderDay();};
+  $("#prev").addEventListener("click",()=>stepDay(-1));$("#next").addEventListener("click",()=>stepDay(1));
+
+  // ----------------------------------------------------------------- Monatswerte
+  function renderMonthly(){
+    const t=$("#tblMon");t.replaceChildren();const v=V();
+    $("#hMonate").textContent="Monatswerte "+selYear;
+    const cal={};((D.validation||{}).rows||[]).forEach(r=>cal[r.month]=r.calibrated);
+    const head=[["Monat"],["Baseload","amtlich"],["Baseload","gerechnet"],["Marktwert Solar","amtlich"],["Marktwert Solar","gerechnet"],
+      ["Referenzanlage","Solar allein"],["Referenzanlage","mit Speicher"],["Capture Rate","mit Speicher"],["Mehrerlös","T€/MW"]];
+    const tr=el("tr",null,null,el("thead",null,null,t));
+    head.forEach(([a,b])=>{const th=el("th",b==="amtlich"?"off":null,a,tr);if(b)el(b==="amtlich"?"span":"div",b==="amtlich"?"off-tag":"small",b,th);});
+    const tb=el("tbody",null,null,t);
+    D.national.filter(n=>n.month.startsWith(String(selYear))).reverse().forEach(n=>{
+      const x=v.periods[n.month];if(!x)return;
+      const row=el("tr",selMonth&&n.month===pk()?"sel":null,null,tb);
+      const c0=el("td",null,MON[+n.month.slice(5)-1]+" "+n.month.slice(0,4),row);
+      if(!n.full)el("div","small","Teilmonat, "+fmt(x.days,0)+" Tage",c0);
+      el("td","off",fmt(n.off_spot,2),row);
+      el("td",null,fmt(n.base,2),row);
+      el("td","off",fmt(n.off_solar,2),row);
+      el("td",null,n.full?fmt(cal[n.month],2):"–",row);
+      [fmt(x.mv_pv,1),fmt(x.mv_hyb,1),fmt(x.cr_hyb,0,"%"),fmt(x.uplift,1)].forEach(c=>el("td",null,c,row));});
+    // Jahreszeile: Mehrerloes und Tage als Summe, Preise als gewichtete Mittel
+    const ny=D.national.filter(n=>n.month.startsWith(String(selYear))&&v.periods[n.month]),xy=v.periods[String(selYear)];
+    let offNote="";
+    if(ny.length&&xy){
+      const wavg=(rows,val,w)=>{const r=rows.filter(n=>val(n)!=null&&w(n));const sw=r.reduce((a,n)=>a+w(n),0);return sw?{v:r.reduce((a,n)=>a+val(n)*w(n),0)/sw,n:r.length}:{v:null,n:0};};
+      const days=n=>v.periods[n.month].days,gen=n=>v.periods[n.month].e_pot;
+      const oB=wavg(ny,n=>n.off_spot,days),oS=wavg(ny,n=>n.off_solar,gen),cS=wavg(ny.filter(n=>n.full),n=>cal[n.month],gen),
+        cB=wavg(ny.filter(n=>n.off_spot!=null),n=>n.base,days);
+      const tf=el("tfoot",null,null,t),row=el("tr","sum",null,tf);
+      const c0=el("td",null,"Jahr "+selYear,row);el("div","small","Ø bzw. Summe",c0);
+      el("td","off",fmt(oB.v,2),row);el("td",null,fmt(cB.v,2),row);el("td","off",fmt(oS.v,2),row);el("td",null,fmt(cS.v,2),row);
+      [fmt(xy.mv_pv,1),fmt(xy.mv_hyb,1),fmt(xy.cr_hyb,0,"%"),fmt(xy.uplift,1)].forEach(c=>el("td",null,c,row));
+      const partial=oB.n<ny.length;
+      offNote=` Jahreszeile: Der Mehrerlös ist eine Summe, alle anderen Werte Mittel. Baseload ist nach Tagen gewichtet, Marktwert Solar nach der Monatserzeugung der Referenzanlage; die Spalten der Referenzanlage sind wie im Index Quotienten der Jahressummen.`+(partial?` Die Paare amtlich und gerechnet umfassen dieselben ${oB.n} Monate, für die netztransparenz.de schon Werte veröffentlicht hat; die Spalten der Referenzanlage das ganze Jahr bis heute.`:"");
+    }
+    const Vd=D.validation||{};
+    const outl=D.national.filter(n=>n.month.startsWith(String(selYear))&&n.full&&n.off_spot&&Math.abs(n.base/n.off_spot-1)>0.005);
+    $("#monnote").textContent=(outl.length?"Abweichung beim Baseload: "+outl.map(n=>MON[+n.month.slice(5)-1]+" "+n.month.slice(0,4)+" ("+sgn((n.base/n.off_spot-1)*100,1,"%")+")").join(", ")+". Am 26. Juni 2024 war die Day-Ahead-Auktion der EPEX teilweise entkoppelt; der amtliche Wert enthält die dabei entstandenen Preisspitzen, die Preisreihe von SMARD für diesen Tag nicht. Der Index rechnet mit der SMARD-Reihe. ":"")+`Baseload: Mittel aller Viertelstundenpreise des Monats; die Abweichung zum amtlichen Spotmarktpreis beträgt im Mittel ${fmt(Vd.base_mae_pct,2)} % über ${Vd.base_months||0} volle Monate. Marktwert Solar gerechnet: nationale Erzeugung mit Formkorrektur, mittlere Abweichung ${fmt(Vd.mae_pct,1)} %. Die Spalten der Referenzanlage gelten für das Profil ${S().kurz} und die gewählte Speichergröße; sie liegen über dem amtlichen Marktwert, weil die Referenzanlage bei negativen Preisen nicht einspeist. Amtliche Werte: netztransparenz.de, Marktwertübersicht, abgerufen am 13.11.2026.`+offNote;
+  }
+
+  // ----------------------------------------------------------------- Vertragswissen
+  let shapeMonth="06";
+  function renderWissen(){
+    const host=$("#wissen");host.replaceChildren();
+    (D.wissen||[]).forEach((b,n)=>{
+      const c=el("div","block",null,host);
+      el("h3",null,b.title,c);
+      if(b.lead)el("p","small",b.lead,c);
+      const dl=el("dl","def",null,c);
+      (b.items||[]).forEach(([k,v,ex,link])=>{el("dt",null,k,dl);const dd=el("dd",null,v,dl);
+        if(ex&&ex.length){const ul=el("ul","ex",null,dd);ex.forEach(x=>el("li",null,x,ul));}
+        if(link){dd.appendChild(document.createTextNode(" "));const a=el("a",null,link[0],dd);a.href=link[1];}});
+      if(n===0){
+        const w=el("div","block",null,c);
+        el("h4",null,"Das Abendband an der Referenzanlage",w);
+        const ctl=el("div","controls",null,w),g=el("div","ctl",null,ctl);el("span",null,"Mittlerer Tag im",g);
+        const ws=el("span",null,null,g);
+        Object.keys(S().shape).forEach(m=>{const bt=el("button","opt",MONL[+m-1],ws);bt.type="button";
+          bt.setAttribute("aria-pressed",String(m===shapeMonth));bt.addEventListener("click",()=>{shapeMonth=m;renderWissen();});});
+        const lg=el("div","legend",null,w),ch=el("div","chart",null,w),note=el("p","small",null,w);
+        const sh=S().shape[shapeMonth]||S().shape[Object.keys(S().shape)[0]];
+        const dvv=S().variants[M.default_cfg],cap=dvv.mwh,out=cap*C.eta_discharge;
+        const eday=sh.reduce((p,x)=>p+x,0);
+        // laden 10-15 Uhr, begrenzt durch Leistung, Kapazität und Erzeugung
+        let room=cap/C.eta_charge;const chg=sh.map((x,h)=>{if(h<10||h>=15)return 0;const q=Math.min(x,dvv.mw,room);room-=q;return q;});
+        const stored=chg.reduce((p,x)=>p+x,0)*C.eta_charge,band=stored*C.eta_discharge/5;
+        const del=sh.map((x,h)=>+(x-chg[h]+(h>=17&&h<22?band:0)).toFixed(2));
+        const ser=[{name:"Erzeugung",color:"var(--s2)",values:sh},{name:"Lieferung mit Abendband 17 bis 22 Uhr",color:"var(--s1)",values:del}];
+        legend(lg,ser);
+        lineChart(ch,{labels:sh.map((_,h)=>String(h).padStart(2,"0")+":00"),series:ser,unit:"MW",digits:1,height:200,zero:true,
+          xTicks:l=>l.map((x,i)=>[i,x.slice(0,2)]).filter(([i])=>i%3===0),tipLabel:l=>MONL[+shapeMonth-1]+", "+l+" Uhr",aria:"Geformtes Profil"});
+        note.textContent=`${S().kurz}, mittlerer ${MONL[+shapeMonth-1]}-Tag: Die Anlage erzeugt ${fmt(eday,0)} MWh. Zwischen 10 und 15 Uhr lädt der Speicher ${fmt(stored,1)} MWh ${stored<cap*0.98?"und wird damit nicht voll":"und ist damit voll"}; daraus wird ein Abendband von ${fmt(band,1)} MW über fünf Stunden. `
+          +(stored<cap*0.6?"In diesem Monat lässt sich die im Sommer vereinbarte Bandhöhe nicht halten. Deshalb gelten geformte Profile oft nur im Sommerhalbjahr, oder die Bandhöhe wird je Monat festgelegt.":"Was mittags nicht in den Speicher passt, wird zum Mittagspreis eingespeist oder bei negativen Preisen abgeregelt.");
+      }
+      if(n<D.wissen.length-1)c.style.marginBottom="26px";
+    });
+  }
+
+  // ----------------------------------------------------------------- Verträge
+  const DEALS=(D.deals&&D.deals.deals)||[],CHAINS=(D.deals&&D.deals.chains)||[],SCHEMA=(D.deals&&D.deals.schema)||null;
+  const byId=Object.fromEntries(DEALS.map(d=>[d.id,d]));
+  let dealFilter="alle",dealView="Tabelle",pinSel=null;
+  const num=v=>v==null?null:fmt(v,v<10?1:0);
+  const anlage=d=>(d.pv_mwp?num(d.pv_mwp)+" MWp":"–")+" · "+(d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":"Speicher ohne Angabe");
+  const sources=(d,host)=>{(d.sources||[]).forEach((u,i)=>{const a=el("a",null,"Quelle"+(d.sources.length>1?" "+(i+1):""),host);
+    a.href=u;a.target="_blank";a.rel="noopener";host.appendChild(document.createTextNode("  "));});};
+
+  function renderChains(){
+    const host=$("#chains");host.replaceChildren();
+    CHAINS.forEach(ch=>{
+      const c=el("div","chain",null,host);
+      el("h3",null,ch.title,c);
+      const flow=el("div","flow",null,c);
+      const steps=ch.steps.map(id=>byId[id]).filter(Boolean);
+      if(steps.length){
+        const node=(name,role)=>{const n=el("span","node",null,flow);el("span",null,name,n);if(role)el("em",null,role,n);};
+        node(steps[0].seller.name,steps[0].seller.role);
+        steps.forEach(s=>{el("span","arr","→",flow);node(s.buyer.name,s.buyer.role);});
+      }
+      el("p",null,ch.body,c);
+      if(ch.lesson){const n=el("div","note",null,c);el("b",null,"Warum das zählt: ",n);n.appendChild(document.createTextNode(ch.lesson));}
+      if(ch.inferred){const d=el("details",null,null,c);el("summary",null,"Wie die Verknüpfung belegt ist",d);el("div","small",ch.inferred,d);}
+    });
+  }
+
+  function dealCard(d,host){
+    const c=el("div","deal",null,host);
+    el("h4",null,d.seller.name+" → "+d.buyer.name,c);
+    el("div","small",d.seller.role+" → "+d.buyer.role+(d.date?" · gemeldet "+dDE(d.date):""),c);
+    const dl=el("dl",null,null,c);
+    const add=(k,v)=>{if(v==null||v===""||v==="nicht veröffentlicht"||v==="nicht angegeben")return;el("dt",null,k,dl);el("dd",null,v,dl);};
+    add("Projekt",d.project.name+(d.project.land&&d.project.land!=="nicht angegeben"?", "+d.project.land:""));
+    add("Anlage",anlage(d));
+    add("Laufzeit",d.term_years?fmt(d.term_years,0)+" Jahre"+(d.start?", ab "+String(d.start).replace(/^(\d{4})-(\d{2})$/,"$2/$1"):""):null);
+    add("Abrechnung",d.settlement);add("Preisstruktur",d.price_structure);add("Menge",d.volume);
+    add("Preisrisiko",d.risk_price);add("Speicher steuert",d.dispatch);add("Herkunftsnachweise",d.go);
+    if(d.note)el("p","small",d.note,c);
+    sources(d,el("div","small",null,c));
+  }
+
+  function renderMap(){
+    const G=D.geo,host=$("#map"),info=$("#mapinfo");host.replaceChildren();
+    if(!G||!G.states)return;
+    const X=lon=>(lon-G.lon0)*G.cos*G.k,Y=lat=>(G.lat1-lat)*G.k;
+    const s=svg("svg",{viewBox:`0 0 ${G.w} ${G.h}`,role:"group","aria-label":"Karte der Vertragsstandorte"},host);
+    G.states.forEach(st=>svg("path",{d:st.d,class:"st"},s));
+    const list=DEALS.filter(d=>dealFilter==="alle"||d.buyer.role===dealFilter);
+    const pins={};
+    list.forEach(d=>(d.sites||[]).forEach(p=>{const k=p.lat.toFixed(2)+","+p.lon.toFixed(2);
+      (pins[k]=pins[k]||{name:p.name,lat:p.lat,lon:p.lon,deals:[]}).deals.push(d);}));
+    const show=k=>{pinSel=k;info.replaceChildren();
+      s.querySelectorAll(".pin").forEach(n=>n.classList.toggle("on",n.dataset.k===k));
+      const p=pins[k];if(!p){el("p","small","Einen Standort auf der Karte wählen, um die Verträge dazu zu sehen.",info);return;}
+      el("h3",null,p.name,info);
+      el("div","small",p.deals.length>1?p.deals.length+" Verträge an diesem Standort":"1 Vertrag an diesem Standort",info);
+      p.deals.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(d=>dealCard(d,info));};
+    Object.entries(pins).forEach(([k,p])=>{
+      const x=X(p.lon),y=Y(p.lat);
+      const g=svg("g",{class:"pin",tabindex:0,role:"button","aria-label":p.name+", "+p.deals.map(d=>d.seller.name+" an "+d.buyer.name).join("; "),transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`},s);
+      g.dataset.k=k;
+      svg("circle",{r:13,fill:"transparent"},g);
+      svg("circle",{class:"ring",r:11},g);
+      svg("circle",{class:"sun",cx:-3.5,cy:0,r:4},g);
+      svg("rect",{class:"bat",x:2,y:-3.5,width:6.5,height:7,rx:1},g);
+      svg("title",{},g).textContent=p.name;
+      const go=()=>show(k);
+      g.addEventListener("click",go);g.addEventListener("pointerenter",go);g.addEventListener("focus",go);
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+    });
+    show(pins[pinSel]?pinSel:(Object.keys(pins).find(k=>pins[k].deals.some(d=>d.pioneer))||Object.keys(pins)[0]));
+    const none=list.filter(d=>!(d.sites||[]).length),mn=$("#mapnote");mn.replaceChildren();
+    mn.appendChild(document.createTextNode("Die Symbole stehen auf der Ortsmitte der genannten Gemeinde, nicht auf der Anlagenfläche. "+(G.source||"")+". "));
+    if(none.length){mn.appendChild(document.createTextNode("Ohne Ortsangabe in der Meldung und deshalb nicht auf der Karte: "));
+      none.forEach((d,i)=>{const b=el("button","opt",d.seller.name+" → "+d.buyer.name,mn);b.type="button";
+        b.addEventListener("click",()=>{pinSel=null;s.querySelectorAll(".pin").forEach(n=>n.classList.remove("on"));info.replaceChildren();
+          el("h3",null,d.project.name,info);el("div","small",d.project.land,info);dealCard(d,info);});
+        if(i<none.length-1)mn.appendChild(document.createTextNode(" · "));});}
+  }
+
+  function renderDeals(){
+    const host=$("#dealctl");host.replaceChildren();
+    const grp=(label,vals,get,set)=>{const g=el("div","ctl",null,host);el("span",null,label,g);const w=el("span",null,null,g);
+      vals.forEach(k=>{const b=el("button","opt",k,w);b.type="button";b.setAttribute("aria-pressed",String(get()===k));
+        b.addEventListener("click",()=>{set(k);renderDeals();});});};
+    grp("Ansicht",["Tabelle","Karte"],()=>dealView,k=>{dealView=k;});
+    grp("Abnehmer",["alle",...new Set(DEALS.map(d=>d.buyer.role))],()=>dealFilter,k=>{dealFilter=k;});
+    $("#viewTable").hidden=dealView!=="Tabelle";$("#viewMap").hidden=dealView!=="Karte";
+    if(dealView==="Karte"){renderMap();}
+    const t=$("#tblDeals");t.replaceChildren();
+    const head=["Datum","Verkäufer → Abnehmer","Projekt","Anlage","Laufzeit","Abrechnung","Preisrisiko"];
+    const tr=el("tr",null,null,el("thead",null,null,t));head.forEach(h=>el("th",null,h,tr));
+    const tb=el("tbody",null,null,t);
+    let unver=0;
+    DEALS.filter(d=>dealFilter==="alle"||d.buyer.role===dealFilter)
+      .slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))
+      .forEach(d=>{
+        const row=el("tr",null,null,tb);
+        const c0=el("td",null,d.date?dDE(d.date):"–",row);
+        if(d.verify){unver++;el("div",null,null,c0).appendChild(el("span","tag v","prüfen"));}
+        if(d.pioneer)el("div",null,null,c0).appendChild(el("span","tag","Vorreiter"));
+        const c1=el("td","name",d.seller.name+" → "+d.buyer.name,row);
+        el("div","small",d.seller.role+" → "+d.buyer.role,c1);
+        const p=el("td","name",d.project.name,row);
+        if(d.project.land)el("div","small",d.project.land,p);
+        const an=el("td","name",(d.pv_mwp?num(d.pv_mwp)+" MWp":"–"),row);
+        el("div","small",(d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":"ohne Angabe"),an);
+        el("td",null,d.term_years?fmt(d.term_years,0)+" J.":"–",row);
+        const s2=el("td","w",d.settlement==="nicht veröffentlicht"?"–":d.settlement,row);
+        if(d.price_structure&&d.price_structure!=="nicht veröffentlicht")el("div","small",d.price_structure,s2);
+        const r=el("td","w",d.risk_price,row);
+        const tags=el("div",null,null,r);
+        if(d.go&&d.go!=="nicht angegeben")el("span","tag","HKN "+d.go,tags);
+        const det=el("details",null,null,r);el("summary",null,"Details und Quelle",det);
+        if(d.note)el("div","small",d.note,det);
+        if(d.dispatch&&!["nicht angegeben","entfällt"].includes(d.dispatch))el("div","small","Speicher gesteuert von: "+d.dispatch,det);
+        if(d.volume&&d.volume!=="nicht veröffentlicht")el("div","small","Menge: "+d.volume,det);
+        sources(d,el("div","small",null,det));
+      });
+    $("#dealnote").textContent=(unver?(unver===1?"Ein Eintrag ist":unver+" Einträge sind")+" noch nicht gegen die Primärquelle geprüft. ":"")
+      +"Preise werden in diesem Markt praktisch nie veröffentlicht; das Feld Preisrisiko benennt, wer die Marktpreisschwankung trägt.";
+  }
+
+  function renderSchema(){
+    const host=$("#schema");host.replaceChildren();
+    if(!SCHEMA)return;
+    el("p","small",SCHEMA.note,host);
+    const dl=el("dl","def",null,host);
+    Object.entries(SCHEMA.felder||{}).forEach(([k,v])=>{el("dt",null,k,dl);el("dd","small",v,dl);});
+  }
+
+  function renderPolicy(){
+    const ul=$("#policy");ul.replaceChildren();
+    (D.policy||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(p=>{
+      const li=el("li",p.status!=="beschlossen"?"open":null,null,ul);
+      el("h3",null,p.title,li);
+      el("div","meta",[p.date?dDE(p.date):null,p.status,p.topic].filter(Boolean).join(" · "),li);
+      el("p",null,p.body,li);
+      if(p.relevance){const n=el("div","note",null,li);n.appendChild(document.createTextNode(p.relevance));}
+      const det=el("details",null,null,li);el("summary",null,"Ausblick und Quelle",det);
+      if(p.next)el("div","small",p.next,det);
+      if(p.source){const d2=el("div","small",null,det);const a=el("a",null,"Quelle",d2);a.href=p.source;a.target="_blank";a.rel="noopener";}
+      const nt=p.note&&(D.notes||[]).find(n=>n.url==="notizen/"+p.note+".html");
+      if(nt){const d3=el("div","small",null,li);const a=el("a",null,"Zur Notiz: "+nt.title,d3);a.href="../"+nt.url;}
+    });
+  }
+
+  function renderValidation(){
+    const Vd=D.validation;const host=$("#valfacts");host.replaceChildren();
+    const rd=$("#valread");rd.replaceChildren();
+    if(!Vd||!Vd.rows||!Vd.rows.length){el("span",null,"Kein Abgleich verfügbar.",host);return;}
+    fact(host,"Baseload, mittlere absolute Abweichung:",fmt(Vd.base_mae_pct,2,"%"));
+    fact(host,"Marktwert Solar, kalibriert:",fmt(Vd.mae_pct,1,"%"));
+    fact(host,"roh:",fmt(Vd.mae_raw_pct,1,"%"));
+    fact(host,"Energiegewichteter Bias:",sgn(Vd.bias_pct,1,"%"));
+    fact(host,"Monate:",String(Vd.rows.length));
+    fact(host,"Tabelle:",String(selYear));
+    para(rd,`<b>Was die mittlere absolute Abweichung sagt.</b> Sie ist der durchschnittliche Abstand zwischen unserer Rechnung und dem amtlichen Wert, ohne Vorzeichen. Beim Baseload liegt sie bei ${fmt(Vd.base_mae_pct,2)} %: Die Preisdaten sind dieselben, die die Übertragungsnetzbetreiber verwenden. Beim Marktwert Solar liegt sie bei ${fmt(Vd.mae_pct,1)} %. In einem einzelnen Monat kann die Nachrechnung also um einige Euro danebenliegen, vor allem in Monaten mit sehr niedrigem Marktwert, in denen schon ein Euro viele Prozent sind.`);
+    para(rd,`<b>Was der Bias sagt.</b> Er gewichtet die Monate mit ihrer Erzeugung und behält das Vorzeichen. Die Formkorrektur ist je Kalenderjahr so gewählt, dass er über die vollen Monate des Jahres verschwindet; über alle Jahre liegt er bei ${sgn(Vd.bias_pct,1,"%")}. Ohne Korrektur läge die mittlere Abweichung bei ${fmt(Vd.mae_raw_pct,1)} %. Sie stammt fast vollständig aus den Jahren seit 2024; davor trifft das Flottenprofil den amtlichen Wert auch ohne Korrektur.`);
+    const t=$("#tblVal");t.replaceChildren();
+    const head=["Monat","amtlich €/MWh","roh","Abw. roh","kalibriert","Abw. kalibriert"];
+    const tr=el("tr",null,null,el("thead",null,null,t));head.forEach((h,i)=>el("th",i===1?"off":null,h,tr));
+    const tb=el("tbody",null,null,t);
+    Vd.rows.filter(r=>r.month.startsWith(String(selYear))).reverse().forEach(r=>{const row=el("tr",null,null,tb);
+      [MON[+r.month.slice(5)-1]+" "+r.month.slice(0,4),fmt(r.official,2),fmt(r.raw,1),sgn(r.dev_raw_pct,1,"%"),fmt(r.calibrated,1),sgn(r.dev_cal_pct,1,"%")]
+        .forEach((c,i)=>el("td",i===1?"off":null,c,row));});
+  }
+
+  function renderMethod(){
+    const m=$("#method");m.replaceChildren();
+    const rte=C.eta_charge*C.eta_discharge*100,g0=S().meta;
+    const items=[
+      ["Datenquellen","Alle Marktdaten kommen von SMARD, der Marktdatenplattform der Bundesnetzagentur: Day-Ahead-Preise der Gebotszone DE-LU sowie Day-Ahead-Prognose und gemessene Erzeugung der Photovoltaik je Regelzone, viertelstündlich, dazu die installierte PV-Leistung als Jahreswert (Stand 1. Januar), linear auf Monate interpoliert. Lizenz CC BY 4.0, Quelle Bundesnetzagentur | SMARD.de. Der Ausgleichsenergiepreis reBAP, qualitätsgesichert und viertelstündlich, von netztransparenz.de, der Plattform der Übertragungsnetzbetreiber. Die Daten liegen als fortgeschriebene Datenbasis vor: Jeder Lauf lädt nur die jüngsten Tage nach und überschreibt sie, ältere Werte bleiben unverändert."],
+      ["Deutschland und vier Regelzonen",`Hauptansicht ist das nationale Solarprofil. Daneben stehen die vier deutschen Regelzonen: ${ZK_ALL().map(k=>SITES[k].name+" ("+SITES[k].kurz+")").join(", ")}. Für jede Zone veröffentlichen die Übertragungsnetzbetreiber eine eigene Solarprognose und Hochrechnung. Die Zone TenneT reicht von Schleswig-Holstein bis Bayern; ihr Profil ist nach installierter Leistung gewichtet und wird deshalb von Bayern geprägt. Sie steht hier für den Süden, der Nordosten wird durch 50Hertz abgebildet. Der Nordwesten hat kein eigenes Profil.`],
+      ["Referenzprofil",`Jedes Profil wird durch die installierte Leistung geteilt und mit einem Exponenten in der Form korrigiert, der für jedes Kalenderjahr am nationalen Profil gegen den amtlichen Marktwert Solar kalibriert ist (${Object.entries(g0.peakiness_by_year||{}).map(([y,g])=>y+": "+fmt(g,2)).join(", ")}). Von 2019 bis 2023 trifft das gemessene Flottenprofil den amtlichen Marktwert fast ohne Korrektur. Seit 2024 liegt es zunehmend darüber, 2026 um mehrere Prozent: In den Messwerten fehlt Erzeugung in den Mittagsstunden. Naheliegend ist die marktgetriebene Abregelung bei negativen Preisen, belegt ist das hier nicht. Der Exponent gibt diesen Stunden ihr Gewicht zurück. Danach wird auf ${fmt(C.pv_mwp,0)} MWp und für alle Profile und jedes Kalenderjahr einheitlich auf ${fmt(g0.specific_yield_kwh_per_kwp,0)} kWh/kWp skaliert; das laufende Jahr wird über die letzten 365 Tage normiert. Der Ertrag je installiertem Kilowatt der Flotte ist von 2019 bis 2025 um rund ein Fünftel gesunken, durch Eigenverbrauch, Abregelung und Zubau, nicht durch weniger Sonne. Ohne die Normierung je Jahr würde die Referenzanlage scheinbar altern. Die Profile unterscheiden sich also in der Form und im Prognosefehler, nicht im Jahresertrag: Der Flottenertrag einer Zone hängt vom Anteil der Dachanlagen und des Eigenverbrauchs ab und sagt wenig über die Einstrahlung.`],
+      ["Speicher",`Lädt ausschließlich aus der Anlage, nie aus dem Netz; die gelieferte Menge bleibt damit vollständig der Anlage zurechenbar. Leistung ${uniq(q=>q.r).join(", ")} % der Modulleistung, also ${uniq(q=>q.r).map(r=>fmt(C.pv_mwp*r/100,0)).join(", ")} MW an ${fmt(C.pv_mwp,0)} MWp, Dauer ${uniq(q=>q.d).join(" oder ")} Stunden, Wirkungsgrad ${fmt(rte,1)} % (Laden ${fmt(C.eta_charge*100,1)} %, Entladen ${fmt(C.eta_discharge*100,1)} %), gemessen am Netzanschlusspunkt einschließlich Hilfsenergie; der Wert liegt im üblichen Band AC-gekoppelter Lithium-Eisenphosphat-Systeme und entspricht praktisch dem BET-Index (87,3 %), damit beide vergleichbar bleiben, höchstens ${fmt(C.max_cycles_per_day,1)} Zyklen pro Tag, Restkapazität ${fmt(C.soh*100,0)} %, AC-gekoppelt.`],
+      ["Optimierung",`Lineare Optimierung je Liefertag mit perfekter Voraussicht und ${fmt(C.lookahead_hours,0)} Stunden Vorausschau in den Folgetag; der Speicherstand wird übertragen. Solar allein speist bei negativen Preisen nicht ein. Erlöse zählen am Tag der Einspeisung, einzelne Tageswerte des Mehrerlöses können deshalb negativ sein.`],
+      ["Mengenbasis","Der Index rechnet mit der nominierten Menge, also der Day-Ahead-Prognose. Die produzierte Menge wird für die Standardkonfiguration zusätzlich gerechnet und im Abschnitt „Nominiert gegen produziert\" gegenübergestellt."],
+      ["Marktwert und Capture Rate","Der Marktwert ist der Erlös je MWh Erzeugungspotenzial, also vor Abregelung und Speicherverlusten. Die Capture Rate ist dieser Marktwert geteilt durch den Baseload. Der Nenner ist derselbe wie beim amtlichen Marktwert Solar, der Wert damit gegen netztransparenz prüfbar. Der Erlös je gelieferter MWh ist eine andere Größe: Sein Nenner enthält die abgeregelte und die im Speicher verlorene Energie nicht und liegt deshalb höher. Er steht in der Wertbrücke, nicht in der Capture Rate."],
+      ["Stunden- und Viertelstundenpreise","Bis zum 30. September 2025 wurde der Day-Ahead-Markt in Stunden gehandelt, seit dem 1. Oktober 2025 in Viertelstunden. Die Rechnung läuft durchgehend auf dem Viertelstundenraster; vor der Umstellung gilt der Stundenpreis für alle vier Viertelstunden. Innerhalb einer Stunde kann der Speicher dort nichts verdienen. Werte vor und nach der Umstellung sind deshalb nicht ganz vergleichbar, der Mehrerlös der früheren Jahre ist eher eine Untergrenze."],
+      ["Monate und Jahre","Ein Monatswert umfasst alle Liefertage des Kalendermonats, ein Jahreswert alle Tage des Kalenderjahres, für die Daten vorliegen. Laufende und angebrochene Zeiträume sind als Teilmonat oder mit Tageszahl gekennzeichnet."],
+      ["Nicht enthalten","Förderung, Regelleistung, Intraday-Handel, Netzentgelte, Betriebskosten, Degradation. Ausgleichsenergie geht nur in den Vertragswert ein, gemessen über den reBAP und mit dem Fahrplan des Speichers umgesetzt; der Marktwert enthält sie nicht. Vermarktungsentgelt und Marge sind ausgewiesene Annahmen. Der Index zeigt Marktpreise und ist ein Benchmark für idealisierte Anlagen, keine Prognose für ein konkretes Projekt."],
+    ];
+    const dl=el("dl","def",null,m);
+    items.forEach(([k,v])=>{el("dt",null,k,dl);el("dd",null,v,dl);});
+  }
+
+  // ----------------------------------------------------------------- Abendpreise je Stunde
+  let epView="years",epMonth=0,epUnit="eur",epHours=[16,17,18,19,20,21,22],abCase="4h|10-15";
+  function optGroup(host,label,items,isOn,click){const g=el("div","ctl",null,host);el("span",null,label,g);const w=el("span",null,null,g);
+    items.forEach(([v,t])=>{const b=el("button","opt",t,w);b.type="button";b.setAttribute("aria-pressed",String(isOn(v)));b.addEventListener("click",()=>click(v));});}
+  function renderEvening(){
+    const E=D.evening;["#epCtl","#lgEp","#chEp","#epFacts","#epRead","#epNote"].forEach(q=>$(q).replaceChildren());
+    if(!E)return;
+    const H=E.hours,YS=Object.keys(E.v),yLast=YS[YS.length-1],ctl=$("#epCtl"),re=()=>renderEvening();
+    const sy=YS.includes(String(selYear))?String(selYear):yLast;
+    optGroup(ctl,"Ansicht",[["years","über die Jahre"],["months","Monate "+sy]],v=>v===epView,v=>{epView=v;re();});
+    if(epView==="years")optGroup(ctl,"Zeitraum",[[0,"Jahr"],...MON.map((m,i)=>[i+1,m])],v=>v===epMonth,v=>{epMonth=v;re();});
+    optGroup(ctl,"Einheit",[["eur","€/MWh"],["pct","% des Mittels"]],v=>v===epUnit,v=>{epUnit=v;re();});
+    optGroup(ctl,"Stunden",H.map(h=>[h,String(h)]),v=>epHours.includes(v),v=>{const on=epHours.includes(v);
+      if(on&&epHours.length===1)return;epHours=on?epHours.filter(x=>x!==v):[...epHours,v].sort((a,b)=>a-b);re();});
+    const pct=epUnit==="pct";
+    const val=(y,m,i)=>{const v=(E.v[y]||[])[m];if(!v||v[i]==null)return null;if(!pct)return v[i];const b=E.mean[y][m];return b?v[i]/b*100:null;};
+    let labels,pts;   // pts: Liste von [Jahr, Monat]
+    if(epView==="years"){labels=YS;pts=YS.map(y=>[y,epMonth]);}
+    else{labels=MON.map((_,i)=>String(i+1));pts=labels.map(m=>[sy,+m]);}
+    const ser=epHours.map(h=>{const i=H.indexOf(h);return {name:h+" Uhr",end:h+" Uhr",color:`var(--h${h})`,values:pts.map(([y,m])=>val(y,m,i))};});
+    ser.push({name:pct?"Mittel aller Stunden = 100 %":"Mittel aller Stunden (Baseload)",color:"var(--s3)",dash:"4 3",
+      values:pts.map(([y,m])=>(E.mean[y]||[])[m]==null?null:(pct?100:E.mean[y][m]))});
+    legend($("#lgEp"),[{name:"Abendstunden, hell = früh, dunkel = spät",color:"var(--h19)"},{name:ser[ser.length-1].name,color:"var(--s3)"}]);
+    const scopeTxt=epView==="years"?(epMonth?MONL[epMonth-1]+" je Jahr":"ganzes Jahr"):"Monate "+sy;
+    lineChart($("#chEp"),{labels,series:ser,unit:pct?"%":"€/MWh",digits:pct?0:1,height:250,zero:!pct,markers:false,endLabels:true,right:46,
+      xTicks:l=>l.map((k,i)=>[i,epView==="years"?k:MON[+k-1]]),
+      tipLabel:k=>epView==="years"?(epMonth?MONL[epMonth-1]+" ":"")+k:MONL[+k-1]+" "+sy,aria:"Mittlerer Day-Ahead-Preis je Abendstunde, "+scopeTxt});
+    const part=`${yLast} reicht bis ${dDE(E.last)}.`;
+    $("#epNote").textContent=(pct?"Je höher die Linie über 100 %, desto teurer ist die Stunde im Vergleich zum ganzen Tag. ":"In €/MWh überdeckt das Krisenjahr 2022 die Form der Kurven; die Ansicht in % des Mittels zeigt sie unabhängig vom Preisniveau. ")+part;
+    // Kennzahlen fuer den betrachteten Zeitraum: letztes Jahr (Jahresansicht) oder gewaehltes Jahr (Monatsansicht)
+    const fy=epView==="years"?yLast:sy,fm=epView==="years"?epMonth:0;
+    const row=(E.v[fy]||[])[fm],base=(E.mean[fy]||[])[fm];
+    if(!row||base==null)return;
+    const hi=row.indexOf(Math.max(...row.filter(v=>v!=null)));
+    const win=[0,1,2].map(k=>({a:H[k],v:mean(row.slice(k,k+4).filter(v=>v!=null))}));
+    const best=win.reduce((a,b)=>b.v>a.v?b:a);
+    const f=$("#epFacts"),lbl=(fm?MONL[fm-1]+" ":"")+fy;
+    fact(f,lbl+", teuerste Stunde:",`${H[hi]} Uhr, ${fmt(row[hi],0,"€/MWh")} (${fmt(row[hi]/base*100,0,"%")})`);
+    fact(f,"bestes Vierstundenband:",`${best.a} bis ${best.a+4} Uhr, ${fmt(best.v,0,"€/MWh")}`);
+    fact(f,"Baseload:",fmt(base,0,"€/MWh"));
+    // Lesetext: Vergleich erstes und letztes Jahr im gewaehlten Monat bzw. ueber das ganze Jahr
+    const y0=YS[0],r0=(E.v[y0]||[])[fm],b0=(E.mean[y0]||[])[fm],r1=(E.v[yLast]||[])[fm],b1=(E.mean[yLast]||[])[fm];
+    if(r0&&r1&&b0&&b1){
+      const pk=r=>r.indexOf(Math.max(...r.filter(v=>v!=null))),p0=pk(r0),p1=pk(r1),i22=H.indexOf(22);
+      const sc=fm?"im "+MONL[fm-1]:"über das ganze Jahr";
+      const shift=H[p1]>H[p0]?`und die Spitze ist von ${H[p0]} auf ${H[p1]} Uhr gerutscht`:H[p1]<H[p0]?`und die Spitze liegt mit ${H[p1]} statt ${H[p0]} Uhr früher`:`die Spitze liegt weiter bei ${H[p1]} Uhr`;
+      para($("#epRead"),`<b>Der Abend ist relativ teurer geworden.</b> ${sc[0].toUpperCase()+sc.slice(1)} lag die teuerste Abendstunde ${y0} bei ${fmt(r0[p0]/b0*100,0)} % des Tagesmittels, ${yLast} bei ${fmt(r1[p1]/b1*100,0)} %; ${shift}. Am deutlichsten hat die späte Stunde zugelegt: 22 Uhr stieg von ${fmt(r0[i22]/b0*100,0)} auf ${fmt(r1[i22]/b1*100,0)} %. Der Grund: Mehr Solarstrom drückt die Preise am Nachmittag, die Nachfrage am Abend bleibt, und die Lücke schließt sich erst, wenn genug Speicher am Netz ist.`);
+    }
+    const jan=(E.v[sy]||[])[1],jun=(E.v[sy]||[])[6];
+    if(jan&&jun&&jan[0]!=null&&jun[0]!=null){
+      const pk=r=>H[r.indexOf(Math.max(...r.filter(v=>v!=null)))];
+      para($("#epRead"),`<b>Im Winter liegt die Spitze früh, im Sommer spät.</b> ${sy} lag die teuerste Abendstunde im Januar bei ${pk(jan)} Uhr, im Juni bei ${pk(jun)} Uhr. Im Winter ist es um fünf dunkel, und der Abend verläuft flacher; im Sommer scheint die Sonne bis in den Abend, und die Spitze kommt erst, wenn sie untergeht. Ein ganzjährig festes Band von 18 bis 22 Uhr liegt deshalb im Winter eine bis zwei Stunden zu spät. Viel kostet das nicht, weil die Preise im Winter über den Abend kaum fallen (siehe „So ist das gerechnet“).`);
+    }
+    para($("#epRead"),`<b>Was das für den Vertrag heißt.</b> Ein Band von 17 bis 22 Uhr passt zu einem 2-Stunden-Speicher, der seine Menge auf fünf Stunden verteilt. Für einen 4-Stunden-Speicher ist das Vierstundenfenster entscheidend, und das liegt seit 2023 bei 18 bis 22 Uhr. Wer das Band früher legt, gibt Preis ab; wer es später legt, verliert die Winterspitze. Die Stunden sind damit der erste Baustein des Preises, die Menge der zweite. Die Abschnitte unten rechnen beide für beide Speicher durch.`);
+  }
+
+  // ----------------------------------------------------------------- Abendband
+  function renderAbend(){
+    const s=S(),AB=s.abend;
+    ["#abCtl"].forEach(q=>$(q).replaceChildren());
+    if(AB){
+      const ctl=$("#abCtl");
+      const c2=AB.cases["2h|10-15"],c4=AB.cases["4h|10-15"];
+      optGroup(ctl,"Speicher",[["2h",`2 Stunden (${fmt(c2.mw,0)} MW / ${fmt(c2.mwh,0)} MWh)`],["4h",`4 Stunden (${fmt(c4.mw,0)} MW / ${fmt(c4.mwh,0)} MWh)`]],
+        v=>abCase.startsWith(v),v=>{abCase=v+"|"+abCase.split("|")[1];renderAbend();});
+      optGroup(ctl,"Ladefenster",[["10-15","10 bis 15 Uhr"],["9-16","9 bis 16 Uhr"]],v=>abCase.endsWith("|"+v),v=>{abCase=abCase.split("|")[0]+"|"+v;renderAbend();});
+    }
+    const A=AB?Object.assign({},AB.cases[abCase],{hours:AB.hours}):null;
+    ["#chAb1","#chAb2","#chAb3","#abFacts1","#abFacts2","#abFacts3","#abRead1","#abRead2","#abRead3","#abTime","#tblAbModel","#lgAb1"].forEach(q=>$(q).replaceChildren());
+    if(!A)return;
+    const yk=String(selYear),y=A.periods[yk],yp=P.find(q=>q.key===yk);
+    const ms=PM.filter(q=>q.year===selYear&&A.periods[q.key]);
+    const full=A.full_mwh,hourly=selYear<2025||(selYear===2025);
+    const [b0,b1]=A.band,[l0,l1]=A.charge,bh=b1-b0,bandTxt=`${b0} bis ${b1} Uhr`,cw=A.charge.join("-");
+    const other=AB.cases[(A.h===4?"2h":"4h")+"|"+cw],otherW=AB.cases[A.h+"h|"+(cw==="10-15"?"9-16":"10-15")];
+    const yo=other&&other.periods[yk],yw=otherW&&otherW.periods[yk];
+    $("#abScope").textContent=`${s.kurz}, ${yp?yp.label:yk}${yp&&yp.partial?" (bis "+dDE(lastDayOf(yk))+")":""}. Speicher ${fmt(A.mw,0)} MW / ${fmt(A.mwh,0)} MWh, lädt von ${l0} bis ${l1} Uhr. Voll geladen liefert er abends ${fmt(full,1)} MWh, gleichmäßig verteilt ${fmt(full/bh,1)} MW von ${bandTxt}. Die Werte folgen der Auswahl von Profil und Jahr oben.`;
+    if(!y)return;
+    // 1 Menge
+    const lab=ms.map(q=>q.key),g=k=>ms.map(q=>A.periods[q.key][k]);
+    const ser=[{name:"Median",color:"var(--s1)",values:g("e_med")},
+               {name:"Spanne 10 bis 90 %",color:"var(--s1)",dash:"3 3",values:g("e_p90")},
+               {name:"",color:"var(--s1)",dash:"3 3",values:g("e_p10")},
+               {name:"Speicher voll",color:"var(--s3)",dash:"6 3",values:ms.map(()=>full)}];
+    legend($("#lgAb1"),ser.filter(x=>x.name));
+    lineChart($("#chAb1"),{labels:lab,series:ser,unit:"MWh",digits:1,height:220,zero:true,markers:true,right:16,
+      xTicks:l=>l.map((k,i)=>[i,MON[+k.slice(5)-1]]),tipLabel:k=>PM.find(z=>z.key===k).label,aria:"Lieferbare Abendmenge je Monat"});
+    const f1=$("#abFacts1");
+    fact(f1,"Tage mit vollem Speicher:",fmt(y.full_pct,0,"%"));
+    fact(f1,"mittlere Abendmenge:",fmt(y.e_mean,1,"MWh"));
+    const sm=ms.filter(q=>q.month>=3&&q.month<=9).map(q=>A.periods[q.key]),wi=ms.filter(q=>q.month<=2||q.month>=11).map(q=>A.periods[q.key]);
+    const rng=(a,k)=>a.length?fmt(Math.min(...a.map(x=>x[k])),0)+"–"+fmt(Math.max(...a.map(x=>x[k])),0):"–";
+    const smMin=sm.length?Math.min(...sm.map(x=>x.full_pct)):null;
+    para($("#abRead1"),(smMin!=null&&smMin>=85?`<b>Im Sommerhalbjahr ist das Band fast wetterunabhängig.</b> Von März bis September war der Speicher mittags an ${rng(sm,"full_pct")} % der Tage voll; selbst ein trüber Tag reicht meist, um ${fmt(A.mwh,0)} MWh zu laden.`
+      :`<b>Auch im Sommer ist das Band nicht sicher.</b> Von März bis September war der Speicher mittags an ${rng(sm,"full_pct")} % der Tage voll; um ${fmt(A.mwh,0)} MWh zu laden, braucht es einen sonnigen Mittag.`)
+      +(wi.length?` Von November bis Februar waren es nur ${rng(wi,"full_pct")} % der Tage, die mittlere Abendmenge lag dann bei ${rng(wi,"e_med")} MWh.`:""));
+    if(A.h===4&&yo)para($("#abRead1"),`<b>Doppelt so viel Speicher heißt nicht doppelt so viel Abendstrom.</b> Mit vier Stunden ist der Speicher an ${fmt(y.full_pct,0)} % der Tage voll, mit zwei Stunden an ${fmt(yo.full_pct,0)} %. Im Mittel kommen abends ${fmt(y.e_mean,1)} MWh an statt ${fmt(yo.e_mean,1)} MWh, also das ${fmt(y.e_mean/yo.e_mean,1)}-Fache. Volle ${fmt(A.mw,0)} MW über vier Stunden schafft der Speicher schon physikalisch nicht: Nach Lade- und Entladeverlusten gibt er voll geladen ${fmt(full,1)} MWh ab, das sind ${fmt(full/4,1)} MW. Für ${fmt(A.mw*4,0)} MWh am Abend bräuchte er rund ${fmt(A.mw*4/C.eta_discharge,0)} MWh Kapazität. Und zum Laden braucht er ${fmt(A.mwh/C.eta_charge/A.mw,1)} Stunden mit voller Leistung; ein Ladefenster von ${l1-l0} Stunden lässt dafür ${l1-l0<6?"kaum":"etwas"} Spielraum.`);
+    if(A.h===2&&yo)para($("#abRead1"),`<b>Und mit 4 Stunden?</b> Ein Speicher mit ${fmt(other.mwh,0)} MWh wäre in diesem Zeitraum nur an ${fmt(yo.full_pct,0)} % der Tage voll geworden und hätte abends im Mittel ${fmt(yo.e_mean,1)} MWh geliefert, also das ${fmt(yo.e_mean/y.e_mean,1)}-Fache, nicht das Doppelte. Umschalten oben zeigt die Einzelheiten.`);
+    if(yw)para($("#abRead1"),`<b>Das Ladefenster.</b> Mit einem Ladefenster von ${otherW.charge[0]} bis ${otherW.charge[1]} Uhr wäre der Speicher an ${fmt(yw.full_pct,0)} % statt ${fmt(y.full_pct,0)} % der Tage voll geworden. `+(A.h===4?`Beim 4-Stunden-Speicher macht das einen Unterschied, weil er zum Vollladen fast den ganzen Mittag braucht.`:`Beim 2-Stunden-Speicher ist der Unterschied klein; er ist an guten Tagen schon nach zwei, drei Stunden voll.`)+` Im echten Betrieb ist das Fenster eine Vertragsfrage: Lädt der Speicher früher oder später, fehlt diese Erzeugung in der Mittagslieferung.`);
+    para($("#abRead1"),`<b>Was das für den Vertrag heißt: pay-as-nominated.</b> Die Abendmenge schwankt mit dem Wetter, und es gibt drei Wege, damit umzugehen. Ein Band in fester Höhe über das ganze Jahr ist im Winter vor allem ein Zukaufvertrag: Was der Speicher nicht hat, kauft der Verkäufer abends am Markt, also in den teuersten Stunden des Tages. Pay-as-produced schiebt das Wetter vollständig zum Abnehmer: Er bezahlt, was tatsächlich ankommt, und erfährt erst am Abend, wie viel das ist. Am meisten Sinn ergibt pay-as-nominated. Der Verkäufer meldet am Vortag die Abendmenge an, die der Speicher nach der Prognose erreichen wird, und abgerechnet wird genau diese Menge. Das Wetter bestimmt weiter die Menge, aber sie steht fest, bevor der Abnehmer seinen Restbedarf in der Day-Ahead-Auktion kauft. Beim Verkäufer bleibt nur der Prognosefehler bis zum Abend, und den kann er mit dem Speicher und im Intraday-Markt steuern (Abschnitt 4).`);
+    para($("#abRead1"),`<b>Deshalb muss man die Lieferstruktur kennen.</b> Ein Festpreis für ein angemeldetes Abendband lässt sich nur kalkulieren, wenn klar ist, an wie vielen Tagen der Speicher voll wird, wie viel im Winter fehlt, in welchen Stunden geliefert wird und was der Prognosefehler kostet. Die Zahlen in diesem Artikel sind genau diese Bausteine. Wie sich pay-as-nominated und pay-as-produced über den ganzen Tag im Wert unterscheiden, zeigt der Abschnitt <a href="#nominiert">Nominiert gegen produziert</a>.`);
+    // 2 Form
+    const f2=$("#abFacts2");
+    $("#abCap2").textContent=`Preis der Form je Monat: Mehrerlös der teuersten Viertelstunden gegenüber dem gleichmäßigen Band ${bandTxt}, in € je gelieferter MWh.`;
+    fact(f2,`gleichmäßig ${b0}–${b1} Uhr:`,fmt(y.even,1,"€/MWh"));
+    fact(f2,"teuerste Viertelstunden:",fmt(y.top,1,"€/MWh"));
+    fact(f2,"Preis der Form:",fmt(y.form,1,"€/MWh"));
+    fact(f2,"Anteil:",fmt(y.even?y.form/y.even*100:null,0,"%"));
+    barChart($("#chAb2"),{labels:lab,values:g("form"),unit:"€/MWh",digits:1,tickDigits:0,height:200,colorAt:()=>"var(--bar)",
+      xTicks:l=>l.map((k,i)=>[i,MON[+k.slice(5)-1]]),tipLabel:k=>PM.find(z=>z.key===k).label,aria:"Preis der Form je Monat"});
+    const hrs=A.hours[yk]||[];
+    barChart($("#chAb3"),{labels:hrs.map((_,i)=>String(16+i)),values:hrs,unit:"%",digits:0,tickDigits:0,height:200,colorAt:()=>"var(--bar)",
+      xTicks:l=>l.map((k,i)=>[i,k+" Uhr"]),tipLabel:k=>k+":00 bis "+k+":59",aria:"Stunde der teuersten Abend-Viertelstunde"});
+    const hi=hrs.indexOf(Math.max(...hrs));
+    para($("#abRead2"),`<b>Die Form kostet ${fmt(y.form,1)} € je MWh.</b> So viel mehr bringt dieselbe Abendmenge, wenn sie in die teuersten Viertelstunden geht statt gleichmäßig von ${bandTxt}. Eine feste Spitzenstunde im Vertrag fängt das nicht ein: Die teuerste Viertelstunde lag nur an ${fmt(hrs[hi],0)} % der Tage in der Stunde ab ${16+hi} Uhr, sonst irgendwo zwischen 16 und 22 Uhr.`+(hourly?" In diesem Zeitraum gab es am Day-Ahead-Markt"+(selYear===2025?" bis September":"")+" nur Stundenpreise; mit Viertelstundenpreisen wäre der Abstand voraussichtlich größer.":""));
+    if(yo&&yo.form!=null&&y.form!=null)para($("#abRead2"),A.h===4
+      ?`<b>Je länger das Band, desto weniger zählt die Form.</b> Vier Stunden von ${bandTxt} decken die teure Abendspitze ohnehin weitgehend ab. Die Form bringt hier ${fmt(y.form,1)} € je MWh, beim 2-Stunden-Speicher mit Band von ${other.band[0]} bis ${other.band[1]} Uhr sind es ${fmt(yo.form,1)} €. Ein einfaches, gleichmäßiges Band ist beim langen Speicher fast so viel wert wie eine Lieferung nach Preisen; entscheidend wird die Menge.`
+      :`<b>Beim 4-Stunden-Speicher ist die Form weniger wert.</b> Mit Band von ${other.band[0]} bis ${other.band[1]} Uhr wären es nur ${fmt(yo.form,1)} € je MWh, weil das längere Band die Spitze ohnehin abdeckt.`);
+    para($("#abRead2"),`<b>Wer den Wert bekommt, entscheidet der Vertrag.</b> Beim gleichmäßigen Band bekommt der Abnehmer eine planbare Lieferung, die zu seinem Bedarf passt, und der Verkäufer gibt den Optionswert ab. Er gehört dann als Formkostenaufschlag in den Festpreis. Folgt die Lieferung den Preisen, behält der Verkäufer den Wert, und der Abnehmer bekommt jeden Tag ein anderes Profil. Das lohnt sich für ihn nur, wenn er seinen Verbrauch verschieben kann oder vor allem Menge und Herkunftsnachweise braucht. Der Marktwert „mit Speicher" im Index unterstellt den optimalen Fahrplan; er ist die Obergrenze, das gleichmäßige Band liegt darunter.`);
+    // 3 Zeitpunkt
+    const T=[["day","Vortag"],
+      ["","laufend","Wetterprognose für den Liefertag","Grundlage der Anmeldung; je näher die Lieferung, desto genauer"],
+      ["key","bis 12:00","Day-Ahead-Auktion schließt","Gebote für alle 96 Viertelstunden des Folgetages","Pay-as-nominated: Menge steht fest"],
+      ["","danach","Preise des Folgetages veröffentlicht","Ab jetzt ist bekannt, welche Viertelstunden teuer sind","Pay-as-optimised: Fahrplan gegen bekannte Preise"],
+      ["key","bis 14:30","Fahrpläne an den Übertragungsnetzbetreiber","Die vereinbarte Lieferung wird als Fahrplan zwischen den Bilanzkreisen angemeldet"],
+      ["","15:00","Erste Intraday-Auktion, kontinuierlicher Handel öffnet","Nachhandel, wenn sich die Prognose ändert"],
+      ["","22:00","Zweite Intraday-Auktion",""],
+      ["day","Liefertag"],
+      ["","10:00","Dritte Intraday-Auktion","für die Viertelstunden ab 12 Uhr"],
+      ["",`${l0} bis ${l1} Uhr`,"Der Speicher lädt","Erst jetzt zeigt sich, wie viel das Wetter tatsächlich hergibt"],
+      ["key",bandTxt,"Lieferung des Abendbandes","Nachhandel bis fünf Minuten vor Lieferung, Fahrplanänderung mit 15 Minuten Vorlauf"],
+      ["","danach","Abrechnung","Jede Abweichung zwischen Fahrplan und Einspeisung wird zum reBAP abgerechnet"]];
+    const tl=$("#abTime");
+    T.forEach(([c,tm,ev,sub,mk])=>{const li=el("li",c||null,null,tl);
+      if(c==="day"){li.textContent=tm;return;}
+      el("span","tm",tm,li);const e=el("span","ev",ev,li);if(mk)el("span","mk",mk,e);if(sub)el("small",null,sub,e);});
+    const tb=$("#tblAbModel"),th=el("tr",null,null,el("thead",null,null,tb));
+    ["Variante","Menge steht fest","Benchmark","Wer trägt das Wetter","Wo der Vermarkter verdient"].forEach(x=>el("th",null,x,th));
+    const bd=el("tbody",null,null,tb);
+    [["Pay-as-produced","gar nicht vorab; abgerechnet wird die gemessene Einspeisung","keiner; der Abnehmer zahlt den Festpreis auf das, was ankommt","Abnehmer, vollständig: Menge und Profil folgen dem Wetter","an der Differenz zwischen Festpreis und Marktwert des Profils"],
+     ["Pay-as-nominated vor der Auktion","am Vortag bis 12 Uhr, auf Basis von Wetter- und Preisprognose, im vereinbarten Lieferfenster","der nominierte Fahrplan zum Day-Ahead-Preis","Abnehmer bis zur Nominierung; danach der Verkäufer, der den Prognosefehler ausgleicht","an einer guten Preisprognose und am Ausgleich im Intraday-Markt"],
+     ["Pay-as-optimised","nach der Auktion bis 14:30 Uhr, gegen die bekannten Day-Ahead-Preise","Top-Bottom-Shift mit perfekter Voraussicht: der ideale Fahrplan, den dieser Index rechnet","Verkäufer, ab der Nominierung","im Intraday-Handel: Wer dort besser optimiert als der Day-Ahead-Fahrplan, erzielt seine Marge über dem Benchmark"]]
+      .forEach(r=>{const tr=el("tr",null,null,bd);r.forEach((x,i)=>el("td",i===0?"name":null,x,tr));});
+    const f3=$("#abFacts3");
+    fact(f3,"Tage mit Fehlmenge:",fmt(y.short_pct,0,"%"));
+    fact(f3,"im Mittel:",fmt(y.short_mean,1,"MWh"));
+    fact(f3,"höchstens:",fmt(y.short_max,1,"MWh"));
+    fact(f3,"Nachkauf zum reBAP:",y.cost_rebap==null?"–":fmt(y.cost_rebap,2,"€ je angemeldeter MWh"));
+    para($("#abRead3"),`<b>Der Index rechnet pay-as-optimised als Benchmark.</b> Der Speicher fährt mit perfekter Voraussicht auf die Day-Ahead-Preise und holt den Top-Bottom-Spread der gefahrenen Menge; nominiert wird die Day-Ahead-Prognose der Erzeugung. Das ist der ideale Fahrplan, den ein Vermarkter am Day-Ahead-Markt erreichen kann. Seine Marge muss er darüber hinaus im Intraday-Handel erzielen, etwa indem er auf neue Prognosen und Preise reagiert. Bei pay-as-nominated vor der Auktion kennt der Verkäufer die Preise noch nicht; der Wert liegt deshalb unter dem Benchmark, dafür kann der Abnehmer seinen Restbedarf noch in der Auktion decken. Pay-as-produced braucht keinen Benchmark, schiebt aber das gesamte Wetter- und Profilrisiko zum Abnehmer.`);
+    para($("#abRead3"),`<b>Was der Prognosefehler kostet.</b> An ${fmt(y.short_pct,0)} % der Tage lieferte die Anlage mittags weniger als angemeldet, im Mittel ${fmt(y.short_mean,1)} MWh. Zum reBAP der Abendstunden nachgekauft, sind das ${y.cost_rebap==null?"– (der reBAP liegt für diesen Zeitraum noch nicht vor)":fmt(y.cost_rebap,2)+" € je angemeldeter MWh"}`+(y.rebap_cov!=null&&y.rebap_cov<100?`, gerechnet auf ${fmt(y.rebap_cov,0)} % der Tage, für die der reBAP schon vorliegt`:"")+`. Der Betrag ist klein, weil der Speicher im Sommer fast immer voll wird, auch wenn die Prognose zu hoch lag. Die Fehlmengen konzentrieren sich auf den Winter.`);
+  }
+
+  // Seiten: gemeinsame Daten, Auswahl wandert über die Adresse mit (?s=Profil&c=Variante&y=Jahr&m=Monat)
+  const PAGE=document.body.dataset.page||"wert";
+  const PAGES={
+    wert:{t:"Marktwert von Solar mit Speicher",doc:"Marktwert",lede:"Was eine Solaranlage mit Batteriespeicher am Day-Ahead-Markt erlöst, im Vergleich zu Solar allein. Täglich aus öffentlichen Daten nachgerechnet."},
+    vertrag:{t:"Vom Wert zum Vertrag",doc:"Vom Wert zum Vertrag",lede:"Wie aus dem Marktwert ein Preis für den Abnehmer wird: welche Menge abgerechnet wird, wo Prognose- und Profilrisiko liegen und was ein Abendband kostet. Alle Zahlen gelten für die oben gewählte Anlage und den Zeitraum."},
+    markt:{t:"Markt",doc:"Markt",lede:"Gezeichnete Verträge mit Solar und Speicher in Deutschland, die Ketten dahinter, die Rahmenbedingungen, die den Wert verschieben, und kurze Notizen zum Geschehen."},
+    methodik:{t:"Methodik",doc:"Methodik",lede:"Woher die Zahlen kommen, wie sie gerechnet sind, wie gut sie zu den amtlichen Werten passen und was bewusst fehlt."}};
+  {const pg=PAGES[PAGE]||PAGES.wert;$("#title").textContent=pg.t;document.title=pg.doc+" · Hybridwert";
+   if(pg.lede)$("#lede").textContent=pg.lede;
+   document.querySelectorAll(".pnav a[data-pg]").forEach(a=>{if(a.dataset.pg===PAGE)a.setAttribute("aria-current","page");});}
+  {const q=new URLSearchParams(location.search);
+   if(q.get("s")&&SITES[q.get("s")])site=q.get("s");
+   if(q.get("c")&&SITES[site].variants[q.get("c")])ck=q.get("c");
+   const y=+q.get("y");if(YEARS.includes(y))selYear=y;
+   const m=+q.get("m");if(m>=1&&m<=12&&P.some(p=>p.year===selYear&&p.month===m))selMonth=m;}
+  function keepState(){
+    const q=new URLSearchParams();
+    if(site!==M.default_site)q.set("s",site);
+    if(ck!==M.default_cfg)q.set("c",ck);
+    if(selYear!==YEARS[YEARS.length-1])q.set("y",selYear);
+    if(selMonth)q.set("m",selMonth);
+    const qs=q.toString()?"?"+q.toString():"";
+    try{history.replaceState(null,"",location.pathname+qs+location.hash);}catch(e){}
+    document.querySelectorAll(".pnav a[data-pg]").forEach(a=>{a.href=a.getAttribute("href").split("?")[0]+qs;});}
+  function renderNotes(){
+    const ul=$("#nlist");if(!ul)return;ul.replaceChildren();
+    (D.notes||[]).forEach(n=>{const li=el("li",null,null,ul);el("time",null,n.date.split("-").reverse().join("."),li);
+      const sp=el("span",null,null,li);const a=el("a",null,n.title,sp);a.href="../"+n.url;
+      if(n.summary)el("span","d",n.summary,sp);});
+    if(!(D.notes||[]).length)el("li",null,"Noch keine Notizen.",ul);}
+
+  function renderSelSum(){
+    const c=parseC(ck),v=V();
+    const prof=site==="deutschland"?"Deutschland":"Regelzone "+S().name;
+    const parts=[prof,`${fmt(C.pv_mwp,0)} MWp Solar mit ${fmt(v.mw,0)} MW / ${fmt(v.mwh,0)} MWh Speicher`,`Netzanschluss ${c.g} %`,plabel()];
+    const h=$("#selsum");h.replaceChildren();
+    parts.forEach((t,i)=>{if(i)h.appendChild(document.createTextNode(" · "));el(i===0||i===3?"b":"span",null,t,h);});}
+  {const bt=$("#selbtn"),pn=$("#selpanel");
+   bt.addEventListener("click",()=>{const open=pn.hidden;pn.hidden=!open;bt.setAttribute("aria-expanded",String(open));bt.textContent=open?"Fertig":"Anpassen";});}
+
+  function all(){if(PAGE!=="markt")ensureDaily();renderSelSum();document.querySelectorAll(".dnote").forEach(e=>{e.textContent=dailyNote();e.hidden=!dailyNote();});controls();renderTop();renderBridge();renderDev();fillDays();renderDay();renderMonthly();renderWissen();renderEvening();renderAbend();renderValidation();renderMethod();keepState();}
+  renderNotes();renderChains();renderDeals();renderSchema();renderPolicy();all();
+  $("#foot").textContent="Datenquellen: Bundesnetzagentur | SMARD.de (CC BY 4.0); amtliche Monatswerte und reBAP: netztransparenz.de. Methodik angelehnt an den BESS-Co-Location-Index von BET Consulting und energy2market. "
+    +"Berechnet am "+M.generated.replace(/^(\d{4})-(\d{2})-(\d{2})/,"$3.$2.$1")+". Der Index ist keine Anlageberatung. ";
+  {const f=$("#foot");const a1=el("a",null,"Impressum",f);a1.href="../impressum.html";f.appendChild(document.createTextNode(" · "));
+   const a2=el("a",null,"Datenschutz",f);a2.href="../datenschutz.html";f.appendChild(document.createTextNode(" · "));
+   const a3=el("a",null,"LinkedIn",f);a3.href="https://www.linkedin.com/in/sebastianglibic/";a3.rel="me noopener";a3.target="_blank";}
+  let to;window.addEventListener("resize",()=>{clearTimeout(to);to=setTimeout(()=>{all();if(dealView==="Karte")renderMap();},140);});
+})();
+</script>
+</body>
+</html>
