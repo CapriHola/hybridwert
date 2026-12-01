@@ -146,6 +146,8 @@ dl.def dd{margin:0}
 .tl .meta{font-size:12px;color:var(--muted);margin-bottom:5px}
 .tag{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--rule-strong);padding:0 6px;margin-right:4px;white-space:nowrap}
 .tag.v{border-color:#d9a441;color:var(--ink-strong)}
+.tag.g{border-style:dashed;color:var(--ink-strong)}
+.scope{margin:6px 0 22px}.scope p{max-width:none}
 details{margin-top:6px}
 summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
 summary:hover{color:var(--accent)}
@@ -516,6 +518,16 @@ h3{font-weight:600}
   <section id="register" data-p="markt">
     <h2>Register gezeichneter Verträge</h2>
     <p class="intro">Öffentlich bekannte Verträge für Solarparks mit Batteriespeicher in Deutschland, nach einem einheitlichen Schema. Jeder Eintrag ist ein Vertrag zwischen zwei Parteien, nicht ein Projekt.</p>
+    <div class="cols2 scope">
+      <div>
+        <h3 class="block">Was hier gesammelt wird</h3>
+        <p class="small">Einzeln gemeldete, längerfristige Verträge für Solar mit Speicher, in denen der Abnehmer zumindest einen Teil des Preisrisikos übernimmt: Festpreis, Floor, Gewinnbeteiligung oder eine feste Vergütung für den Speicher. Kurzlaufende Direktvermarktungs- und Optimierungsverträge ohne Preisabsicherung fehlen. Sie werden selten einzeln gemeldet und sind deutlich zahlreicher: Die dena zählt für 2025 allein bei Batteriespeichern, Standalone eingeschlossen, rund 840 MW Vermarktungsverträge ohne Preisabsicherung gegenüber rund 250 MW mit (<a href="https://www.dena.de/fileadmin/dena/Publikationen/PDFs/2026/PPA_Marktanalyse_2025.pdf" target="_blank" rel="noopener">PPA-Marktanalyse 2025</a>).</p>
+      </div>
+      <div>
+        <h3 class="block">Grünstrom oder Graustrom</h3>
+        <p class="small">Ein Grünstromspeicher lädt nur aus der Anlage; so rechnet auch der <a href="index.html">Marktwert</a> auf dieser Seite. Ein Graustromspeicher darf zusätzlich aus dem Netz laden, etwa bei negativen Preisen oder im Winter, wenn die Anlage wenig liefert. Solche Verträge stehen im Register, weil sie dieselbe Vertragsfrage beantworten, sind aber gekennzeichnet: Ihren Wert bildet der Index nicht ab. Der Netzbezug eröffnet Erlöse, die im Marktwert dieser Seite fehlen, und der Strom aus dem Speicher ist dann nicht mehr vollständig Solarstrom.</p>
+      </div>
+    </div>
     <div class="controls" id="dealctl"></div>
     <div id="viewTable"><div class="tablewrap"><table id="tblDeals"></table></div></div>
     <div id="viewMap" hidden>
@@ -1186,7 +1198,10 @@ window.DAILY_INLINE = /*__DAILY__*/null;
   // ----------------------------------------------------------------- Verträge
   const DEALS=(D.deals&&D.deals.deals)||[],CHAINS=(D.deals&&D.deals.chains)||[],SCHEMA=(D.deals&&D.deals.schema)||null;
   const byId=Object.fromEntries(DEALS.map(d=>[d.id,d]));
-  let dealFilter="alle",dealView="Tabelle",pinSel=null;
+  let dealFilter="alle",dealView="Tabelle",chargeFilter="alle",pinSel=null;
+  const LADE={anlagengeladen:["Grünstrom","nur aus der Anlage (Grünstromspeicher)"],netzgeladen:["Graustrom","auch aus dem Netz (Graustromspeicher)"],wechselnd:["wechselnd","wechselt während der Laufzeit: erst nur aus der Anlage, später auch aus dem Netz"]};
+  const grey=d=>d.charging==="netzgeladen"||d.charging==="wechselnd";
+  const keep=d=>(dealFilter==="alle"||d.buyer.role===dealFilter)&&(chargeFilter==="alle"||(chargeFilter==="Graustrom")===grey(d));
   const num=v=>v==null?null:fmt(v,v<10?1:0);
   const bess=(d,none)=>d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":d.bess_mw?num(d.bess_mw)+" MW Speicher":none;
   const anlage=d=>(d.pv_mwp?num(d.pv_mwp)+" MWp":"–")+" · "+bess(d,"Speicher ohne Angabe");
@@ -1218,7 +1233,7 @@ window.DAILY_INLINE = /*__DAILY__*/null;
     const dl=el("dl",null,null,c);
     const add=(k,v)=>{if(v==null||v===""||v==="nicht veröffentlicht"||v==="nicht angegeben")return;el("dt",null,k,dl);el("dd",null,v,dl);};
     add("Projekt",d.project.name+(d.project.land&&d.project.land!=="nicht angegeben"?", "+d.project.land:""));
-    add("Anlage",anlage(d));
+    add("Anlage",anlage(d));add("Speicher lädt",LADE[d.charging]&&LADE[d.charging][1]);
     add("Laufzeit",d.term_years?fmt(d.term_years,0)+" Jahre"+(d.start?", ab "+String(d.start).replace(/^(\d{4})-(\d{2})$/,"$2/$1"):""):null);
     add("Abrechnung",d.settlement);add("Preisstruktur",d.price_structure);add("Menge",d.volume);
     add("Preisrisiko",d.risk_price);add("Speicher steuert",d.dispatch);add("Herkunftsnachweise",d.go);
@@ -1232,7 +1247,7 @@ window.DAILY_INLINE = /*__DAILY__*/null;
     const X=lon=>(lon-G.lon0)*G.cos*G.k,Y=lat=>(G.lat1-lat)*G.k;
     const s=svg("svg",{viewBox:`0 0 ${G.w} ${G.h}`,role:"group","aria-label":"Karte der Vertragsstandorte"},host);
     G.states.forEach(st=>svg("path",{d:st.d,class:"st"},s));
-    const list=DEALS.filter(d=>dealFilter==="alle"||d.buyer.role===dealFilter);
+    const list=DEALS.filter(keep);
     const pins={};
     list.forEach(d=>(d.sites||[]).forEach(p=>{const k=p.lat.toFixed(2)+","+p.lon.toFixed(2);
       (pins[k]=pins[k]||{name:p.name,lat:p.lat,lon:p.lon,deals:[]}).deals.push(d);}));
@@ -1272,6 +1287,7 @@ window.DAILY_INLINE = /*__DAILY__*/null;
         b.addEventListener("click",()=>{set(k);renderDeals();});});};
     grp("Ansicht",["Tabelle","Karte"],()=>dealView,k=>{dealView=k;});
     grp("Abnehmer",["alle",...new Set(DEALS.map(d=>d.buyer.role))],()=>dealFilter,k=>{dealFilter=k;});
+    grp("Speicher",["alle","Grünstrom","Graustrom"],()=>chargeFilter,k=>{chargeFilter=k;});
     $("#viewTable").hidden=dealView!=="Tabelle";$("#viewMap").hidden=dealView!=="Karte";
     if(dealView==="Karte"){renderMap();}
     const t=$("#tblDeals");t.replaceChildren();
@@ -1279,7 +1295,7 @@ window.DAILY_INLINE = /*__DAILY__*/null;
     const tr=el("tr",null,null,el("thead",null,null,t));head.forEach(h=>el("th",null,h,tr));
     const tb=el("tbody",null,null,t);
     let unver=0;
-    DEALS.filter(d=>dealFilter==="alle"||d.buyer.role===dealFilter)
+    DEALS.filter(keep)
       .slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))
       .forEach(d=>{
         const row=el("tr",null,null,tb);
@@ -1292,6 +1308,7 @@ window.DAILY_INLINE = /*__DAILY__*/null;
         if(d.project.land)el("div","small",d.project.land,p);
         const an=el("td","name",(d.pv_mwp?num(d.pv_mwp)+" MWp":"–"),row);
         el("div","small",bess(d,"ohne Angabe"),an);
+        if(grey(d))el("div",null,null,an).appendChild(el("span","tag g",d.charging==="wechselnd"?"später Graustrom":"Graustrom"));
         el("td",null,d.term_years?fmt(d.term_years,0)+" J.":"–",row);
         const s2=el("td","w",d.settlement==="nicht veröffentlicht"?"–":d.settlement,row);
         if(d.price_structure&&d.price_structure!=="nicht veröffentlicht")el("div","small",d.price_structure,s2);

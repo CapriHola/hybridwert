@@ -163,6 +163,13 @@ immer ein Vertrag zwischen zwei Parteien. Dieselbe Anlage trägt in mehreren Ein
 Einträge mit `"verify": true` sind noch nicht gegen die Primärquelle geprüft und erscheinen auf der
 Seite als „zu prüfen“.
 
+Aufgenommen werden einzeln gemeldete, längerfristige Verträge für Solar mit Speicher, in denen der
+Abnehmer zumindest einen Teil des Preisrisikos übernimmt (Festpreis, Floor, Gewinnbeteiligung oder
+feste Vergütung für den Speicher). Kurzlaufende Direktvermarktungs- und Optimierungsverträge ohne
+Preisabsicherung bleiben außen vor. Graustromspeicher, die auch aus dem Netz laden, stehen im
+Register und sind über `charging` gekennzeichnet (`netzgeladen`, `wechselnd`); der Index rechnet nur
+mit Grünstromspeichern und bildet ihren Wert nicht ab.
+
 Ins Register kommt nur, was gegen eine veröffentlichte Quelle geprüft ist.
 
 ## Selbst rechnen

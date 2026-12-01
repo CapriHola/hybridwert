@@ -1,7 +1,7 @@
 {
  "schema": {
   "version": "1.0",
-  "note": "Register gezeichneter Vertraege fuer Solarparks mit Batteriespeicher in Deutschland. Aufgenommen werden nur hybride Vertraege, also solche, die Erzeugung und Speicher umfassen; reine Solar-PPAs ohne Speicher bleiben aussen vor. Jeder Eintrag beschreibt EINEN Vertrag zwischen zwei Parteien. Wird dieselbe Anlage weitervermarktet, entsteht eine Kette aus mehreren Eintraegen, verbunden ueber das Feld 'asset'. Angaben stammen aus oeffentlichen Mitteilungen; Preise werden in der Regel nicht veroeffentlicht.",
+  "note": "Register gezeichneter Vertraege fuer Solarparks mit Batteriespeicher in Deutschland. Aufgenommen werden einzeln oeffentlich gemeldete, laengerfristige Vertraege, die Erzeugung und Speicher umfassen und in denen der Abnehmer zumindest einen Teil des Preisrisikos uebernimmt (Festpreis, Floor, Gewinnbeteiligung oder feste Verguetung fuer den Speicher). Reine Solar-PPAs ohne Speicher und kurzlaufende Direktvermarktungs- oder Optimierungsvertraege ohne Preisabsicherung bleiben aussen vor. Graustromspeicher, die auch aus dem Netz laden, werden aufgenommen und ueber das Feld 'charging' gekennzeichnet; der Index der Seite rechnet nur mit Gruenstromspeichern. Jeder Eintrag beschreibt EINEN Vertrag zwischen zwei Parteien. Wird dieselbe Anlage weitervermarktet, entsteht eine Kette aus mehreren Eintraegen, verbunden ueber das Feld 'asset'. Angaben stammen aus oeffentlichen Mitteilungen; Preise werden in der Regel nicht veroeffentlicht.",
   "felder": {
    "id": "eindeutiger Schlüssel",
    "date": "Datum der Bekanntgabe",
@@ -675,7 +675,7 @@
    "start": null,
    "end": null,
    "volume": "nicht veröffentlicht",
-   "risk_price": "BKW",
+   "risk_price": "nicht angegeben",
    "risk_volume": "nicht angegeben",
    "dispatch": "nicht angegeben",
    "go": "nicht angegeben",
