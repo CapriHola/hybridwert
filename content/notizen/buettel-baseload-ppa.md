@@ -24,7 +24,9 @@ Die Zahlen von damals lesen sich heute entsprechend: 8 MWh Speicher an 39 MWp, a
 
 Das ist keine Kritik an Büttel, sondern der eigentliche Punkt. Wie hoch das gelieferte Band lag, hat niemand veröffentlicht. 35 GWh im Jahr sind im Mittel vier Megawatt, bei 35 MW Spitzenleistung. Ein Band verspricht sich leicht, wenn man es tief genug legt, und der Speicher muss nur so groß sein wie das Versprechen. Genau diese Rechnung steht heute in jedem hybriden PPA, nur mit anderen Zahlen.
 
-Und noch etwas war 2022 schon da: Die Strukturierung der volatilen Einspeisung blieb bei Sunnic Lighthouse, der Handelstochter von ENERPARC. Preis- und Mengenrisiko lagen bei Axpo. Wer das Profil formt und wer es bezahlt, waren von Anfang an zwei verschiedene Fragen. Dass drei Jahre später niemand mehr erklären muss, warum ein Solarpark einen Speicher braucht, ist der Verdienst von Verträgen wie diesem.
+Und noch etwas war 2022 schon da: Die Strukturierung der volatilen Einspeisung blieb bei Sunnic Lighthouse, der Handelstochter von ENERPARC. Preis- und Mengenrisiko lagen bei Axpo. Wer das Profil formt und wer es bezahlt, waren von Anfang an zwei verschiedene Fragen. Selbstverständlich ist der Speicher am Solarpark bis heute nicht. Aber Verträge wie dieser haben die Grundlage gelegt, auf der heute verhandelt wird.
+
+Wie der Vertrag nach gut dreieinhalb Jahren Betrieb läuft, ist nicht öffentlich. Gerade das wäre interessant: wie oft der Speicher das Band tatsächlich gehalten hat, wie oft zugekauft werden musste und wer die Lücken am Ende bezahlt hat.
 
 ## Quellen
 

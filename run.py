@@ -324,6 +324,9 @@ def main() -> None:
             print("Amtliche Monatswerte: keine Zugangsdaten, Datei bleibt unveraendert")
     store = smard.load(a.store)
     nat = smard.national_frame(store, smard.installed_monthly(store), start=a.start)
+    # Day-Ahead-Preise für morgen stehen ab Mittag fest; gerechnet wird höchstens bis heute.
+    morgen = pd.Timestamp.now(tz=smard.TZ).normalize() + pd.Timedelta(days=1)
+    nat = nat[nat.index < morgen]
     rb = rebap.series(rebap.load(a.rebap), nat.index)
     print(f"Datenbasis {nat.index[0].date()} bis {nat.index[-1].date()}, Abdeckung in %: "
           f"{nat.notna().mean().mul(100).round(1).to_dict()}")
