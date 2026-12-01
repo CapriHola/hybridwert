@@ -1188,7 +1188,8 @@ window.DAILY_INLINE = /*__DAILY__*/null;
   const byId=Object.fromEntries(DEALS.map(d=>[d.id,d]));
   let dealFilter="alle",dealView="Tabelle",pinSel=null;
   const num=v=>v==null?null:fmt(v,v<10?1:0);
-  const anlage=d=>(d.pv_mwp?num(d.pv_mwp)+" MWp":"–")+" · "+(d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":"Speicher ohne Angabe");
+  const bess=(d,none)=>d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":d.bess_mw?num(d.bess_mw)+" MW Speicher":none;
+  const anlage=d=>(d.pv_mwp?num(d.pv_mwp)+" MWp":"–")+" · "+bess(d,"Speicher ohne Angabe");
   const sources=(d,host)=>{(d.sources||[]).forEach((u,i)=>{const a=el("a",null,"Quelle"+(d.sources.length>1?" "+(i+1):""),host);
     a.href=u;a.target="_blank";a.rel="noopener";host.appendChild(document.createTextNode("  "));});};
 
@@ -1284,13 +1285,13 @@ window.DAILY_INLINE = /*__DAILY__*/null;
         const row=el("tr",null,null,tb);
         const c0=el("td",null,d.date?dDE(d.date):"–",row);
         if(d.verify){unver++;el("div",null,null,c0).appendChild(el("span","tag v","prüfen"));}
-        if(d.pioneer)el("div",null,null,c0).appendChild(el("span","tag","Vorreiter"));
+        if(d.pioneer)el("div",null,null,c0).appendChild(el("span","tag","Erstes Baseload-PPA"));
         const c1=el("td","name",d.seller.name+" → "+d.buyer.name,row);
         el("div","small",d.seller.role+" → "+d.buyer.role,c1);
         const p=el("td","name",d.project.name,row);
         if(d.project.land)el("div","small",d.project.land,p);
         const an=el("td","name",(d.pv_mwp?num(d.pv_mwp)+" MWp":"–"),row);
-        el("div","small",(d.bess_mwh?(d.bess_mw?num(d.bess_mw)+" MW / ":"")+num(d.bess_mwh)+" MWh":"ohne Angabe"),an);
+        el("div","small",bess(d,"ohne Angabe"),an);
         el("td",null,d.term_years?fmt(d.term_years,0)+" J.":"–",row);
         const s2=el("td","w",d.settlement==="nicht veröffentlicht"?"–":d.settlement,row);
         if(d.price_structure&&d.price_structure!=="nicht veröffentlicht")el("div","small",d.price_structure,s2);
@@ -1304,7 +1305,10 @@ window.DAILY_INLINE = /*__DAILY__*/null;
         sources(d,el("div","small",null,det));
       });
     $("#dealnote").textContent=(unver?(unver===1?"Ein Eintrag ist":unver+" Einträge sind")+" noch nicht gegen die Primärquelle geprüft. ":"")
-      +"Preise werden in diesem Markt praktisch nie veröffentlicht; das Feld Preisrisiko benennt, wer die Marktpreisschwankung trägt.";
+      +"Preise werden in diesem Markt praktisch nie veröffentlicht; das Feld Preisrisiko benennt, wer die Marktpreisschwankung trägt. "
+      +"Nicht im Register, weil Abnehmer und Projekt nicht genannt sind: ein hybrider PPA, den MaxSolar 2025 über eine Auktion bei ";
+    const lt=el("a",null,"LevelTen",$("#dealnote"));lt.href="https://www.leveltenenergy.com/post/maxsolar-hybrid-ppa-case-study";
+    $("#dealnote").appendChild(document.createTextNode(" abgeschlossen hat."));
   }
 
   function renderSchema(){

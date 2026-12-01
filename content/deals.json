@@ -627,7 +627,7 @@
    "risk_volume": "Axpo",
    "dispatch": "Sunnic Lighthouse (Enerparc-Handelstochter) strukturiert, Axpo vermarktet",
    "go": "nicht angegeben",
-   "note": "Der Vorreiter: nach Angaben aller Beteiligten das erste Baseload-PPA Deutschlands. Zuschlag in der Innovationsausschreibung der Bundesnetzagentur im September 2020, PPA im April 2022 gemeldet, Anlage im April 2023 am Netz. Mit 8 MWh an 39 MWp ist der Speicher nach heutigem Maßstab winzig; wie groß das gelieferte Band war, ist nicht veröffentlicht. Die Strukturierung der volatilen Einspeisung blieb bei der Enerparc-Handelstochter Sunnic Lighthouse.",
+   "note": "Nach Angaben aller Beteiligten das erste Baseload-PPA Deutschlands und bis heute der einzige öffentlich bekannte Vertrag mit Baseload-Band. Zuschlag in der Innovationsausschreibung der Bundesnetzagentur im September 2020, PPA im April 2022 gemeldet, Anlage im April 2023 am Netz. Mit 8 MWh an 39 MWp ist der Speicher nach heutigem Maßstab winzig; wie groß das gelieferte Band war, ist nicht veröffentlicht. Die Strukturierung der volatilen Einspeisung blieb bei der Enerparc-Handelstochter Sunnic Lighthouse.",
    "sources": [
     "https://www.axpo.com/ch/de/newsroom/medienmitteilungen/2022/Solar-PPA-mit-ENERPARC-Axpo-Deutschland-vermarktet-Strom-aus-PV-Anlage-in-Buettel.html",
     "https://www.pv-magazine.de/2023/04/12/enerparc-nimmt-in-schleswig-holstein-solarpark-mit-batteriespeicher-in-betrieb/",
@@ -642,6 +642,102 @@
      "name": "Büttel",
      "lat": 53.9,
      "lon": 9.23
+    }
+   ]
+  },
+  {
+   "id": "bkw-maxsolar-reckertshausen",
+   "date": "2022-01-14",
+   "asset": "reckertshausen",
+   "stage": "upstream",
+   "seller": {
+    "name": "MaxSolar",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "BKW",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Reckertshausen",
+    "ort": "Reckertshausen, Hofheim in Unterfranken",
+    "land": "Bayern"
+   },
+   "pv_mwp": 10.3,
+   "bess_mw": null,
+   "bess_mwh": null,
+   "duration_h": null,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "nicht veröffentlicht",
+   "term_years": 5,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "BKW",
+   "risk_volume": "nicht angegeben",
+   "dispatch": "nicht angegeben",
+   "go": "nicht angegeben",
+   "subsidy": "Zuschlag Innovationsausschreibung",
+   "note": "Einer der frühesten bekannten Verträge dieser Art: BKW vermarktet den Strom aus zwei Solaranlagen, der zum Teil in den integrierten Batteriespeichern zwischengespeichert wird. Gemeldet im Januar 2022, drei Monate vor Büttel. Die Anlagenkombination hat einen Zuschlag aus der Innovationsausschreibung; die Größe der Speicher ist nicht veröffentlicht.",
+   "sources": [
+    "https://www.bkw.ch/fileadmin/bt3_news/MyConvento/2022/01/12/4528882/220114_MM_MaxSolar_BKW_DE.pdf",
+    "https://www.pv-magazine.de/2021/12/10/maxsolar-steht-mit-photovoltaik-speicher-kraftwerk-aus-innovationsausschreibung-kurz-vor-abschluss/"
+   ],
+   "sites": [
+    {
+     "name": "Hofheim in Unterfranken",
+     "lat": 50.14,
+     "lon": 10.52
+    }
+   ]
+  },
+  {
+   "id": "green-energy-3000-edf-e2m",
+   "date": "2022-01-11",
+   "asset": "grossschirma",
+   "stage": "upstream",
+   "seller": {
+    "name": "Green Energy 3000",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "EDF Trading und energy2market",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Großschirma I",
+    "ort": "Großschirma",
+    "land": "Sachsen"
+   },
+   "pv_mwp": 5.1,
+   "bess_mw": 1.7,
+   "bess_mwh": null,
+   "duration_h": null,
+   "charging": "anlagengeladen",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "nicht veröffentlicht",
+   "price_structure": "Festpreis für den Solarstrom (EDF Trading), feste Vergütung für die Flexibilität (energy2market)",
+   "term_years": 10,
+   "start": null,
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "EDF Trading (Solar), energy2market (Speicher)",
+   "risk_volume": "nicht angegeben",
+   "dispatch": "energy2market",
+   "go": "nicht angegeben",
+   "subsidy": "Zuschlag in der zweiten Innovationsausschreibung, feste Marktprämie",
+   "note": "Einer der frühesten bekannten Verträge dieser Art, gemeldet im Januar 2022: EDF Trading nimmt den Solarstrom über zehn Jahre zum Festpreis ab, e2m vermarktet die Flexibilität des Speichers und zahlt dafür über dieselbe Laufzeit eine feste Vergütung. Die Anlagenkombination hat einen Zuschlag aus der zweiten Runde der Innovationsausschreibung. e2m gehört zur EDF-Gruppe.",
+   "sources": [
+    "https://www.pv-magazine.de/2022/01/11/10-jaehriger-ppa-fuer-photovoltaik-speicher-kombination-von-green-energy-3000/",
+    "https://e2m.energy/presse/energy2market-edf-trading-und-green-energy-3000-unterzeichnen-langfristiges-ppa-ueber-5-mw-17-mw-solar-speicher-projekt-im-rahmen-der-innovationsausschreibung-der-bundesnetzagentur/"
+   ],
+   "sites": [
+    {
+     "name": "Großschirma",
+     "lat": 50.97,
+     "lon": 13.28
     }
    ]
   }
