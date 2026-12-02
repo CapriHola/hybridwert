@@ -1,6 +1,6 @@
 ---
 title: Seiner Zeit voraus wie ein Faxgerät im Jahr 1843
-date: 2026-11-12
+date: 2026-10-30
 summary: Büttel 2022: das erste Baseload-PPA Deutschlands, mit vierzig Minuten Speicher.
 status: fertig
 ---
