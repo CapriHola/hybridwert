@@ -24,6 +24,54 @@
  },
  "deals": [
   {
+   "id": "maxsolar-incommodities-grossenwiehe",
+   "date": "2026-12-03",
+   "asset": "grossenwiehe",
+   "stage": "upstream",
+   "seller": {
+    "name": "MaxSolar",
+    "role": "Entwickler"
+   },
+   "buyer": {
+    "name": "InCommodities",
+    "role": "Energieunternehmen"
+   },
+   "project": {
+    "name": "Großenwiehe",
+    "ort": "Großenwiehe, Kreis Schleswig-Flensburg",
+    "land": "Schleswig-Holstein"
+   },
+   "pv_mwp": 69,
+   "bess_mw": 30,
+   "bess_mwh": 60,
+   "duration_h": 2,
+   "charging": "nicht angegeben",
+   "contract_type": "Hybrid-PPA",
+   "settlement": "pay-as-produced",
+   "price_structure": "Physische Lieferung nur für tatsächlich eingespeisten Solarstrom bei positiven Day-Ahead-Preisen (pay-as-injected); Preis nicht veröffentlicht",
+   "term_years": 7,
+   "start": "2028-01",
+   "end": null,
+   "volume": "nicht veröffentlicht",
+   "risk_price": "nicht angegeben",
+   "risk_volume": "nicht angegeben",
+   "dispatch": "nicht angegeben",
+   "go": "enthalten",
+   "subsidy": "förderfrei",
+   "note": "Der Vertrag umfasst neben dem Solarstrom auch die Nutzung der Speicherflexibilität; wer den Speicher steuert und ob er auch aus dem Netz lädt, nennt die Meldung nicht. Geliefert wird nur bei positiven Day-Ahead-Preisen. Zusammen mit Friedrichshof, Waren und dem Vertrag mit MVV Trading kommt MaxSolar damit nach eigenen Angaben auf rund 200 MWp Solar und 95 MW / 190 MWh Speicher unter Hybrid-PPAs.",
+   "sources": [
+    "https://www.finanznachrichten.de/nachrichten-2026-12/70293886-maxsolar-schliesst-langfristigen-hybrid-ppa-mit-incommodities-fuer-energieinfrastrukturprojekt-grossenwiehe-007.htm",
+    "https://www.pv-magazine.de/unternehmensmeldungen/maxsolar-startet-den-bau-einer-integrierten-energieinfrastruktur-mit-solarpark-speicher-und-umspannwerk-in-grossenwiehe/"
+   ],
+   "sites": [
+    {
+     "name": "Großenwiehe",
+     "lat": 54.7,
+     "lon": 9.26
+    }
+   ]
+  },
+  {
    "id": "statkraft-db-harnekop",
    "date": "2026-10-27",
    "asset": "harnekop",
