@@ -1,6 +1,6 @@
 {
  "unit": "EUR/MWh",
- "note": "Amtliche Monatswerte der Uebertragungsnetzbetreiber von netztransparenz.de, Marktwertuebersicht (CSV je Jahr): Spotmarktpreis bzw. MW-EPEX und Marktwert Solar. Abgerufen am 13.11.2026, aus ct/kWh umgerechnet.",
+ "note": "Amtliche Monatswerte der Uebertragungsnetzbetreiber von netztransparenz.de: Spotmarktpreis (MW-EPEX) und Marktwert Solar, aus ct/kWh umgerechnet. Fortgeschrieben ueber die WebAPI, zuletzt geaendert am 2026-12-08.",
  "source": "https://www.netztransparenz.de/de-de/Erneuerbare-Energien-und-Umlagen/EEG/Transparenzanforderungen/Marktpr%C3%A4mie/Marktwert%C3%BCbersicht",
  "values": {
   "2019-01": {
@@ -378,6 +378,10 @@
   "2026-10": {
    "spot": 169.27,
    "solar": 133.9
+  },
+  "2026-11": {
+   "spot": 237.2,
+   "solar": 220.97
   }
  }
 }
